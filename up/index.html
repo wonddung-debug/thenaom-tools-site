@@ -82,7 +82,7 @@ function card(it){
   return `<div class="item"><div class="ch">${kn?`<span class="kd ${k}">${kn}</span>`:''}<span>${esc(it.ch)}</span>${it.at?`<span>${esc(new Date(it.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span>`:''}</div><div class="tt">${esc(String(it.title||'').replace(/^\[(롱폼|쇼츠|게시글)\]\s*/,''))}</div>${it.state?`<div class="st">${esc(it.state)}</div>`:''}
     ${(it.videos||[]).map((v)=>v.url?`<a class="dl" href="${esc(v.url)}">⬇ ${esc(v.label)} 받기 (${v.mb}MB)</a>`:`<span class="dl off">⬇ ${esc(v.label)} — 영상 준비 중</span>`).join('')}
     ${(it.images||[]).length?`<div class="g">📣 홍보 게시글 그림 ${it.images.length}장</div><div class="pg" data-pg="${esc(it.id)}">${it.images.map(()=>'<span></span>').join('')}</div><button class="allimg" data-img="${esc(it.id)}" disabled>그림 불러오는 중…</button><div class="hint2">한 번 누르면 ${it.images.length}장을 1번부터 1초 간격으로 차례로 받아요</div>`:''}
-    ${(it.groups||[]).map((g)=>`<div class="g">${esc(g.name)}</div>`+g.fields.map((f)=>{texts.push(f.text);return `<div class="f"><div class="fl"><span>${esc(f.label)}</span><button data-i="${texts.length-1}">복사</button></div></div>`; // (12/1 사용자) 글 내용은 안 보여도 됨 — 이름 + 복사만}).join('')).join('')}<button class="del" data-del="${esc(it.id)}">✔ 다 올렸어요 · 목록에서 지우기</button></div>`;
+    ${(it.groups||[]).map((g)=>`<div class="g">${esc(g.name)}</div>`+g.fields.map((f)=>{texts.push(f.text);return `<div class="f"><div class="fl"><span>${esc(f.label)}</span><button data-i="${texts.length-1}">복사</button></div></div>`; /* (12/1 사용자) 글 내용은 안 보여도 됨 — 이름 + 복사만 */}).join('')).join('')}<button class="del" data-del="${esc(it.id)}">✔ 다 올렸어요 · 목록에서 지우기</button></div>`;
 }
 // 홍보 그림: 화면에 보이는 칸만 불러오고, 한 번 불러온 것은 다시 받지 않아요
 async function loadImgs(id){
