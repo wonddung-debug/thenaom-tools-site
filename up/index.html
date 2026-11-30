@@ -19,6 +19,10 @@ h1{font-size:1.25rem;margin:6px 0 2px}
 .chip{border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:999px;padding:3px 9px;font-size:.75rem;font-weight:600}
 .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .chip .n{font-weight:400;opacity:.8;margin-left:3px}
+.chip.done.on{background:#16a34a;border-color:#16a34a}
+.qbox{flex:1;min-width:110px;border:1px solid #cbd5e1;border-radius:999px;padding:3px 10px;font-size:.75rem;background:#fff}
+.kd.donek{background:#16a34a;color:#fff}
+.item.isdone{background:#f8fafc}
 .item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:16px}
 .ch{font-size:.8rem;color:var(--muted);display:flex;gap:8px;align-items:center}
 .kd{font-size:.74rem;font-weight:700;border-radius:6px;padding:1px 7px;background:#e0e7ff;color:#3730a3}
@@ -61,6 +65,8 @@ const SV=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
 let selCh=LS('up_ch',null);   // null = 아직 안 고름(모두)
 let selK=LS('up_k',['long','shorts','post']);
 let data=null;const texts=[];const imgCache={};
+let showDone=LS('up_done',false);let doneItems=null;let q=''; // (12/1 사용자) 이미 올린 것도 찾게: [완료] 버튼 + 찾기 칸
+async function loadDone(){if(doneItems)return;try{const d=await fetch(FAST+'?done=1',{cache:'no-store'}).then((r)=>r.json());doneItems=(d.items||[]).map((x)=>({...x,_done:true}));}catch(e){doneItems=[];}}
 const kindOf=(it)=>{const k=String(it.id||'').split('/')[2];return KINDS.some((x)=>x[0]===k)?k:'';}; // '' = 예전 한 칸짜리
 async function copy(text,btn){
   try{await navigator.clipboard.writeText(text);}catch(e){const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();}
@@ -69,22 +75,25 @@ async function copy(text,btn){
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const byName=(a,b)=>a.name.localeCompare(b.name,'ko',{numeric:true});
 const wait=(ms)=>new Promise((ok)=>setTimeout(ok,ms));
-function chans(){const m=new Map();for(const it of data.items){m.set(it.ch,(m.get(it.ch)||0)+1);}return [...m.entries()];}
-function shown(){const chs=selCh||chans().map((x)=>x[0]);return data.items.filter((it)=>chs.includes(it.ch)&&(!kindOf(it)||selK.includes(kindOf(it))));}
+function pool(){if(!showDone||!doneItems)return data.items;const live=new Set(data.items.map((x)=>x.id));return [...data.items,...doneItems.filter((x)=>!live.has(x.id))];}
+function chans(){const m=new Map();for(const it of pool()){m.set(it.ch,(m.get(it.ch)||0)+1);}return [...m.entries()];}
+function shown(){const chs=selCh||chans().map((x)=>x[0]);const qq=q.trim().toLowerCase();return pool().filter((it)=>chs.includes(it.ch)&&(!kindOf(it)||selK.includes(kindOf(it)))&&(!qq||String(it.title||'').toLowerCase().includes(qq)));}
 function drawFilter(){
   const cs=chans();const chs=selCh||cs.map((x)=>x[0]);
-  const kc={};for(const it of data.items){const k=kindOf(it);if(k)kc[k]=(kc[k]||0)+1;}
+  const kc={};for(const it of pool()){const k=kindOf(it);if(k)kc[k]=(kc[k]||0)+1;}
   document.getElementById('flt').innerHTML=`<div class="fr">${cs.map(([c,n])=>`<button class="chip ${chs.includes(c)?'on':''}" data-c="${esc(c)}">${esc(c)}<span class="n">${n}</span></button>`).join('')}</div>
-    <div class="fr">${KINDS.map(([k,t])=>`<button class="chip ${selK.includes(k)?'on':''}" data-k="${k}">${t}<span class="n">${kc[k]||0}</span></button>`).join('')}</div>`;
+    <div class="fr">${KINDS.map(([k,t])=>`<button class="chip ${selK.includes(k)?'on':''}" data-k="${k}">${t}<span class="n">${kc[k]||0}</span></button>`).join('')}<button class="chip done ${showDone?'on':''}" id="doneBtn">✔ 완료${showDone&&doneItems?`<span class="n">${doneItems.length}</span>`:''}</button><input id="qBox" class="qbox" type="search" placeholder="🔍 제목 찾기" value="${esc(q)}"></div>`;
+  document.getElementById('doneBtn').onclick=async()=>{showDone=!showDone;SV('up_done',showDone);if(showDone)await loadDone();draw();};
+  const qb=document.getElementById('qBox');qb.oninput=()=>{q=qb.value;drawList();};
   document.querySelectorAll('[data-c]').forEach((b)=>b.onclick=()=>{const all=cs.map((x)=>x[0]);let s=selCh?[...selCh]:[...all];const c=b.dataset.c;s=s.includes(c)?s.filter((x)=>x!==c):[...s,c];selCh=s;SV('up_ch',s);draw();});
   document.querySelectorAll('[data-k]').forEach((b)=>b.onclick=()=>{const k=b.dataset.k;selK=selK.includes(k)?selK.filter((x)=>x!==k):[...selK,k];SV('up_k',selK);draw();});
 }
 function card(it){
   const k=kindOf(it);const kn=(KINDS.find((x)=>x[0]===k)||[,''])[1];
-  return `<div class="item"><div class="ch">${kn?`<span class="kd ${k}">${kn}</span>`:''}<span>${esc(it.ch)}</span>${it.at?`<span>${esc(new Date(it.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span>`:''}</div><div class="tt">${esc(String(it.title||'').replace(/^\[(롱폼|쇼츠|게시글)\]\s*/,''))}</div>${it.state?`<div class="st">${esc(it.state)}</div>`:''}
+  return `<div class="item${it._done?' isdone':''}"><div class="ch">${it._done?'<span class="kd donek">✔ 완료</span>':''}${kn?`<span class="kd ${k}">${kn}</span>`:''}<span>${esc(it.ch)}</span>${it.at?`<span>${esc(new Date(it.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span>`:''}</div><div class="tt">${esc(String(it.title||'').replace(/^\[(롱폼|쇼츠|게시글)\]\s*/,''))}</div>${it.state?`<div class="st">${esc(it.state)}</div>`:''}
     ${(it.videos||[]).map((v)=>v.url?`<a class="dl" href="${esc(v.url)}">⬇ ${esc(v.label)} 받기 (${v.mb}MB)</a>`:`<span class="dl off">⬇ ${esc(v.label)} — 영상 준비 중</span>`).join('')}
     ${(it.images||[]).length?`<div class="g">📣 홍보 게시글 그림 ${it.images.length}장</div><div class="pg" data-pg="${esc(it.id)}">${it.images.map(()=>'<span></span>').join('')}</div><button class="allimg" data-img="${esc(it.id)}" disabled>그림 불러오는 중…</button><div class="hint2">한 번 누르면 ${it.images.length}장을 1번부터 1초 간격으로 차례로 받아요</div>`:''}
-    ${(it.groups||[]).map((g)=>`<div class="g">${esc(g.name)}</div>`+g.fields.map((f)=>{texts.push(f.text);return `<div class="f"><div class="fl"><span>${esc(f.label)}</span><button data-i="${texts.length-1}">복사</button></div></div>`; /* (12/1 사용자) 글 내용은 안 보여도 됨 — 이름 + 복사만 */}).join('')).join('')}<button class="del" data-del="${esc(it.id)}">✔ 다 올렸어요 · 목록에서 지우기</button></div>`;
+    ${(it.groups||[]).map((g)=>`<div class="g">${esc(g.name)}</div>`+g.fields.map((f)=>{texts.push(f.text);return `<div class="f"><div class="fl"><span>${esc(f.label)}</span><button data-i="${texts.length-1}">복사</button></div></div>`; /* (12/1 사용자) 글 내용은 안 보여도 됨 — 이름 + 복사만 */}).join('')).join('')}${it._done?'':`<button class="del" data-del="${esc(it.id)}">✔ 다 올렸어요 · 목록에서 지우기</button>`}</div>`;
 }
 // 홍보 그림: 화면에 보이는 칸만 불러오고, 한 번 불러온 것은 다시 받지 않아요
 async function loadImgs(id){
@@ -108,12 +117,13 @@ function wireImgs(){
     };
   });
 }
-function draw(){
-  drawFilter();texts.length=0;
+function draw(){drawFilter();drawList();}
+function drawList(){
+  texts.length=0;
   const its=shown();const list=document.getElementById('list');
   list.innerHTML=its.map(card).join('')||`<div class="empty">${data.items.length?'고른 채널 · 종류에 올릴 것이 없어요':'지금 올릴 것이 없어요 🎉'}</div>`;
   list.querySelectorAll('button[data-del]').forEach((b)=>b.onclick=async()=>{if(!confirm('이 항목을 목록에서 지울까요?'))return;b.disabled=true;b.textContent='지우는 중…';
-    try{await fetch(GS,{method:'POST',headers:{'content-type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'del',id:b.dataset.del})});data.items=data.items.filter((x)=>x.id!==b.dataset.del);SV('up_data',data);draw();}catch(e){b.disabled=false;b.textContent='지우지 못했어요. 다시 눌러 주세요';}});
+    try{await fetch(GS,{method:'POST',headers:{'content-type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'del',id:b.dataset.del})});data.items=data.items.filter((x)=>x.id!==b.dataset.del);SV('up_data',data);doneItems=null;if(showDone)await loadDone();draw();}catch(e){b.disabled=false;b.textContent='지우지 못했어요. 다시 눌러 주세요';}});
   list.querySelectorAll('button[data-i]').forEach((b)=>b.onclick=()=>copy(texts[+b.dataset.i],b));
   wireImgs();
 }
@@ -129,7 +139,7 @@ function setData(d,fresh){
   const old=LS('up_data',null);if(old&&old.items)setData(old,false);
   try{let d=null;try{d=await fetch(FAST,{cache:'no-store'}).then((r)=>r.json());if(!d||!d.at)d=null;}catch(e){d=null;}
     if(!d){GS=GS0;d=await fetch(GS0).then((r)=>r.json());} /* 빠른 창구가 안 되면 구글 창구로 */
-    SV('up_data',d);const y=window.scrollY;setData(d,true);window.scrollTo(0,y);}
+    SV('up_data',d);if(showDone)await loadDone();const y=window.scrollY;setData(d,true);window.scrollTo(0,y);}
   catch(e){document.getElementById('upd').textContent=old?'새 목록을 못 불러왔어요 — 지난번 목록이에요':'목록을 불러오지 못했어요';}
 })();
 </script>
