@@ -50,7 +50,9 @@ button.del{width:100%;margin-top:12px;background:#fff;color:#b91c1c;border:1px s
 <div id="list"></div>
 </main>
 <script>
-const GS='https://script.google.com/macros/s/AKfycbxvnVbX0Osj9juORLLEUtf9YfNo3wbmwDFpJKma5pcvqBcdpHI8JVB5XqXfco_Gcq9n/exec'; // 구글 창구 주소
+const GS0='https://script.google.com/macros/s/AKfycbxvnVbX0Osj9juORLLEUtf9YfNo3wbmwDFpJKma5pcvqBcdpHI8JVB5XqXfco_Gcq9n/exec'; // 구글 창구 (예비)
+const FAST='https://www.thenaom.com/upapi'; // (12/1) 빠른 창구(클라우드플레어) — 프로그램이 구글 창구 목록 · 그림을 여기에 복사해 둬요
+let GS=FAST;
 const esc=(s)=>String(s||'').replace(/[&<>"]/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const KINDS=[['long','롱폼'],['shorts','쇼츠'],['post','게시글']];
 // (12/1 사용자) 채널 · 종류는 여러 개 고를 수 있고, 고른 것은 다음에 열어도 그대로
@@ -125,7 +127,9 @@ function setData(d,fresh){
 (async()=>{
   // (12/1 사용자 "딜레이") 지난번 목록을 먼저 바로 보여 주고, 구글 창구 답이 오면 바꿔요
   const old=LS('up_data',null);if(old&&old.items)setData(old,false);
-  try{const d=await fetch(GS).then((r)=>r.json());SV('up_data',d);const y=window.scrollY;setData(d,true);window.scrollTo(0,y);}
+  try{let d=null;try{d=await fetch(FAST,{cache:'no-store'}).then((r)=>r.json());if(!d||!d.at)d=null;}catch(e){d=null;}
+    if(!d){GS=GS0;d=await fetch(GS0).then((r)=>r.json());} /* 빠른 창구가 안 되면 구글 창구로 */
+    SV('up_data',d);const y=window.scrollY;setData(d,true);window.scrollTo(0,y);}
   catch(e){document.getElementById('upd').textContent=old?'새 목록을 못 불러왔어요 — 지난번 목록이에요':'목록을 불러오지 못했어요';}
 })();
 </script>
