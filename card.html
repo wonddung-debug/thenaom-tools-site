@@ -7132,6 +7132,17 @@ async function copyField(kind, label, text, opt){
     }
     src = r.text;
   }
+  let rawMade = false;
+  if(RAW_CP_FIELDS[kind] && String(src || "").trim()){
+    /* 고정 댓글에 그대로 붙여 넣은 쿠팡 상품 주소 → 이 채널의 유튜브 링크로 바꿔서 복사 */
+    const r = await fillRawCp(c, kind, src, () => { if(!opt.quiet) toast("쿠팡 주소를 내 링크로 바꾸는 중…"); });
+    if(r.bad){
+      res.bad = true; res.line = `${label}: ${r.msg}`;
+      if(!opt.quiet) toast(r.msg, "bad");
+      return res;
+    }
+    src = r.text; rawMade = r.made > 0;
+  }
   const v = plainCopy(src);
   if(!v.trim()){
     res.bad = true; res.line = `${label}이(가) 비어 있어서 복사할 게 없어요`;
@@ -7141,15 +7152,17 @@ async function copyField(kind, label, text, opt){
   const ok = await copyText(v);
   if(!ok){
     /* 주소를 찾느라 시간이 걸리면 폰에서는 복사가 막힐 수 있어요 → 주소는 등록됐으니 한 번 더 누르면 바로 복사돼요 */
-    res.bad = true; res.line = olFound ? `원글 유튜브 주소를 찾아 등록했어요. ${label} 복사를 한 번 더 눌러 주세요` : `${label}을(를) 복사하지 못했어요`;
-    if(!opt.quiet) toast(olFound ? "원글 유튜브 주소를 찾아 등록했어요. 복사를 한 번 더 눌러 주세요" : "복사하지 못했어요. 글자를 길게 눌러 직접 복사해 주세요.", "bad");
+    /* 쿠팡 주소를 처음 바꿀 때도 같아요 → 바꾼 링크는 기억해 뒀으니 한 번 더 누르면 바로 복사돼요 */
+    res.bad = true; res.line = olFound ? `원글 유튜브 주소를 찾아 등록했어요. ${label} 복사를 한 번 더 눌러 주세요` : rawMade ? `쿠팡 주소를 내 링크로 바꿔 뒀어요. ${label} 복사를 한 번 더 눌러 주세요` : `${label}을(를) 복사하지 못했어요`;
+    if(!opt.quiet) toast(olFound ? "원글 유튜브 주소를 찾아 등록했어요. 복사를 한 번 더 눌러 주세요" : rawMade ? "쿠팡 주소를 내 링크로 바꿔 뒀어요. 복사를 한 번 더 눌러 주세요" : "복사하지 못했어요. 글자를 길게 눌러 직접 복사해 주세요.", "bad");
     return res;
   }
   (COPIED[c.key] = COPIED[c.key] || {})[kind] = Date.now();
   saveCopied();
   if(S.cur === c) updateCopyBtn(kind);
   res.ok = true; res.len = v.length; res.line = `${label} ${v.length.toLocaleString()}자 복사됨`;
-  if(!opt.quiet) toast(`${label} ${v.length.toLocaleString()}글자 복사됨`);
+  if(rawMade) res.line += " (쿠팡 주소 → 내 링크)";
+  if(!opt.quiet) toast(`${label} ${v.length.toLocaleString()}글자 복사됨${rawMade ? " · 쿠팡 주소를 내 링크로 바꿨어요" : ""}`);
   return res;
 }
 $("cpy_raw").addEventListener("click", e => {
@@ -7179,7 +7192,7 @@ async function copyText(text){
 /* [링크] = 1번 상품 (예전과 같음) · [링크1] = 1번 · [링크2] = 2번 상품 · [링크3] = 3번 상품 … */
 const LINK_RE = /\[\s*링크\s*(?:\d{1,2})?\s*\]/, LINK_RE_G = /\[\s*링크\s*(\d{1,2})?\s*\]/g;
 const COUPANG_URL_RE = /^https?:\/\/([a-z0-9-]+\.)*coupang\.com\/\S+$/i;
-const CP_HELP = "설명 칸에 [링크1]이라고 써 두면, 복사할 때 1번 상품 쿠팡 링크로 바뀌어요. 상품이 늘면 [링크2] [링크3]처럼 이어서 쓰면 돼요. (예전에 쓴 [링크]도 1번 상품으로 그대로 바뀌어요) 유튜브 칸에는 유튜브 링크, 인스타·스레드 칸에는 인스타 링크가 들어가요. 후기 글의 [원글링크]는 원글의 유튜브 주소로 바뀌어요.";
+const CP_HELP = "설명 칸에 [링크1]이라고 써 두면, 복사할 때 1번 상품 쿠팡 링크로 바뀌어요. 상품이 늘면 [링크2] [링크3]처럼 이어서 쓰면 돼요. (예전에 쓴 [링크]도 1번 상품으로 그대로 바뀌어요) 유튜브 칸에는 유튜브 링크, 인스타·스레드 칸에는 인스타 링크가 들어가요. 유튜브 고정 댓글 칸에는 쿠팡 상품 주소를 그대로 붙여 넣어도 복사할 때 내 유튜브 링크로 바뀌어요. 후기 글의 [원글링크]는 원글의 유튜브 주소로 바뀌어요.";
 /* 쿠팡 앱 ‘공유’로 복사한 글에는 상품 이름이 주소와 함께 붙어 있는 경우가 많아요. 주소를 뺀 나머지 글자를 상품 이름으로 씁니다 (주소만 붙여 넣었으면 이름 없음) */
 function nameFromShare(raw){
   let t = String(raw || "").replace(/https?:\/\/[^\s"'<>]+/gi, " ");
@@ -7268,6 +7281,62 @@ function fillLinks(c, kind, text){
     return link;
   });
   return tag ? {text:src, missing:true, tag} : {text:out, missing:false, tag:""};
+}
+/* ---------- 고정 댓글에 그대로 붙여 넣은 쿠팡 상품 주소 → 복사할 때 내 링크로 ----------
+   [링크1] 대신 쿠팡 상품 주소(coupang.com …)를 그대로 써도, 복사하는 순간 이 채널의 유튜브 링크로 바뀝니다.
+   칸에 쓴 글은 그대로 두고, 한 번 만든 링크는 이 기기에 기억해 둬서 다음에는 바로 복사돼요.
+   이미 만들어진 링크(link.coupang.com …)는 건드리지 않아요. 링크를 못 만들면 원래 주소가 그대로 올라가지 않게 복사하지 않습니다. */
+const RAW_CP_FIELDS = {coupang_description:true};
+const RAW_CP_RE_G = /https?:\/\/(?:[a-z0-9-]+\.)*coupang\.com\/[A-Za-z0-9\-._~:/?#@!$&*+,;=%()]+/gi;
+const RAW_CP_KEY = "cw_rawcp_links";
+const rawCpTrim = u => String(u || "").replace(/[.,;:!?)]+$/, "");
+const isMadeCpLink = u => /^https?:\/\/link\.coupang\.com\//i.test(u);
+function rawCpUrls(text){
+  return [...new Set((String(text || "").match(RAW_CP_RE_G) || []).map(rawCpTrim).filter(u => u && !isMadeCpLink(u)))];
+}
+function rawCpCache(){
+  try{ const o = JSON.parse(localStorage.getItem(RAW_CP_KEY) || "{}"); return o && typeof o === "object" ? o : {}; }catch(e){ return {}; }
+}
+function rawCpStore(o){
+  try{
+    const ks = Object.keys(o);
+    if(ks.length > 300) ks.sort((a, b) => (o[a].at || 0) - (o[b].at || 0)).slice(0, ks.length - 300).forEach(k => { delete o[k]; });
+    localStorage.setItem(RAW_CP_KEY, JSON.stringify(o));
+  }catch(e){}
+}
+/* {text, made} 또는 {bad:true, msg}. onWait = 쿠팡에 새로 요청해야 할 때 한 번 불러요 (‘바꾸는 중’ 알림용) */
+async function fillRawCp(c, kind, text, onWait){
+  const src = String(text || ""), m = LINK_MEDIA[kind];
+  if(!RAW_CP_FIELDS[kind] || !m) return {text:src, made:0};
+  const urls = rawCpUrls(src);
+  if(!urls.length) return {text:src, made:0};
+  const ch = channelFor(c);
+  if(!ch) return {bad:true, msg:"이 글의 채널을 찾지 못했어요. 화면을 새로고침해 주세요."};
+  const cache = rawCpCache(), cfg = chCp(c) || emptyCp(), unNow = !!cpUnReason(c, m);
+  const keyOf = u => ch.id + "|" + m + "|" + u;
+  /* 기억해 둔 링크는 만든 때의 아이디가 채널의 지금 아이디와 같을 때만 씁니다 (미지정 링크는 지금도 미지정일 때만) */
+  const usable = e => !!(e && e.link) && (e.id ? (!unNow && !!cfg[m] && String(e.id).toLowerCase() === String(cfg[m]).toLowerCase()) : unNow);
+  const need = urls.filter(u => !usable(cache[keyOf(u)]));
+  if(need.length && onWait) onWait();
+  for(const u of need){
+    let r = null;
+    try{ r = await callDb({action:"makeLinks", url:u, channelId:ch.id, media:[m]}); }
+    catch(e){ return {bad:true, msg:"쿠팡 주소를 내 링크로 바꾸지 못해서 복사하지 않았어요: " + (e && e.message || e)}; }
+    const link = r && r.ok && r.links ? r.links[m] : "";
+    if(!link){
+      const why = (r && r.errors && r.errors[m]) || (r && r.error) || "알 수 없는 오류";
+      return {bad:true, msg:"쿠팡 주소를 내 링크로 바꾸지 못해서 복사하지 않았어요: " + why};
+    }
+    cache[keyOf(u)] = {link, id:(r.ids && r.ids[m]) || "", at:Date.now()};
+  }
+  if(need.length) rawCpStore(cache);
+  const out = src.replace(RAW_CP_RE_G, all => {
+    const u = rawCpTrim(all);
+    if(isMadeCpLink(u)) return all;
+    const e = cache[keyOf(u)];
+    return e && e.link ? e.link + all.slice(u.length) : all;
+  });
+  return {text:out, made:need.length};
 }
 /* 링크 칸 아래에 띄울 안내 (미지정 링크 안내 → 아이디가 바뀐 링크 → 예전 링크 안내 순) */
 function cpNoteFor(c){
