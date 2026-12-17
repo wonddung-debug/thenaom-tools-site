@@ -415,6 +415,8 @@
   .tabs3{display:flex; gap:6px; margin:8px 0 2px}
   .tabs3 button{flex:1; padding:7px 4px; font-size:13px; font-weight:700; border:1px solid var(--line); border-radius:8px; background:var(--panel); color:var(--sub); cursor:pointer}
   .tabs3 button.on{background:var(--accent); border-color:var(--accent); color:#fff}
+  .tabs3 button.rvf{flex:0 0 auto; padding:7px 10px}
+  .tabs3 button.rvf.on{background:#fff4d6; border-color:#e0a800; color:#8a5a00}
   .it{display:flex; gap:10px; align-items:flex-start; padding:10px; border:1px solid var(--line); border-radius:10px; background:var(--panel); margin-top:6px}
   .it.on{border-color:var(--accent); background:var(--accent-bg)}
   .ib{flex:1; min-width:0; text-align:left; background:none; border:0; padding:0; color:inherit; font:inherit; cursor:pointer}
@@ -6363,6 +6365,7 @@ function emptyText(q){
   if(!S.loaded) return "불러오는 중…";
   if(!S.channels.length) return S.isAdmin ? "채널이 없어요. ‘채널 디자인’에서 채널을 먼저 만드세요." : "아직 사용할 채널이 없어요. 위의 ‘채널 디자인’에서 새 채널을 만들거나, 관리자에게 채널을 지정받으세요.";
   if(q) return "검색 결과가 없어요.";
+  if(S.rvOnly) return {none:"미지정", hold:"보류", done:"완료"}[S.tab] + " 탭에 후기가 없어요. ‘후기만’을 다시 누르면 전체가 보여요.";
   return {none:"미지정 글이 없어요. + 를 눌러 새 글을 시작하세요.", hold:"보류한 글이 없어요.", done:"완료한 글이 없어요."}[S.tab];
 }
 let RVCOUNT = new Map();       /* 원글 ID → 달린 후기 수 (목록을 그릴 때마다 새로 셉니다) */
@@ -6399,8 +6402,10 @@ function renderList(){
   if(!S.uid) return;
   updateRvBtn();                       /* 글을 쓰거나 저장이 끝날 때마다 목록이 다시 그려지니, 그때 후기 버튼도 같이 맞춰요 */
   const q = S.q.trim().toLowerCase();
+  if(S.rvOnly === undefined) S.rvOnly = !!LS.get(keyOf("rvonly"), false);   /* ‘후기만’ 버튼: 켜 두면 새로고침해도 기억 */
   const base = S.contents.filter(c =>
-    (!S.chanF || (S.chanF === "__none" ? !channelFor(c) : c.channelId === S.chanF))
+    (!S.rvOnly || isReview(c))
+    && (!S.chanF || (S.chanF === "__none" ? !channelFor(c) : c.channelId === S.chanF))
     && (!q || qstr(c).includes(q) || (S.srvQ === q && !!c.id && S.srvIds.has(c.id))));
   const cnt = {none:0, hold:0, done:0};
   base.forEach(c => cnt[stateOf(c)]++);
@@ -6409,7 +6414,8 @@ function renderList(){
   /* 검색 중에는 미지정·보류·완료 글을 한꺼번에 보여 줘요 (‘전체’ 칸). 탭을 누르면 그 탭 결과만 */
   const tab = curTab();
   const tabs = q ? [["all", "전체", base.length]].concat(TABS3.map(([k, l]) => [k, l, cnt[k]])) : TABS3.map(([k, l]) => [k, l, cnt[k]]);
-  $("tabs3").innerHTML = tabs.map(([k, l, n]) => `<button type="button" data-tab="${k}" class="${tab === k ? "on" : ""}" aria-pressed="${tab === k}">${l} ${n}</button>`).join("");
+  $("tabs3").innerHTML = tabs.map(([k, l, n]) => `<button type="button" data-tab="${k}" class="${tab === k ? "on" : ""}" aria-pressed="${tab === k}">${l} ${n}</button>`).join("")
+    + `<button type="button" data-rvf="1" class="rvf${S.rvOnly ? " on" : ""}" aria-pressed="${!!S.rvOnly}" title="켜면 지금 탭에서 후기만 보여요">후기만</button>`;
   let items = tab === "all" ? base.slice() : base.filter(c => stateOf(c) === tab);
   const T = v => Date.parse(v) || 0;
   if(tab === "all") items.sort((a, b) => Math.max(T(b.updatedAt), T(b.doneAt), T(b.publishAt), T(b.createdAt)) - Math.max(T(a.updatedAt), T(a.doneAt), T(a.publishAt), T(a.createdAt)));
@@ -6536,6 +6542,12 @@ $("items").addEventListener("click", e => {
   else openContent(c);
 });
 $("tabs3").addEventListener("click", e => {
+  if(e.target.closest("button[data-rvf]")){
+    S.rvOnly = !S.rvOnly; LS.set(keyOf("rvonly"), S.rvOnly);
+    doneLimit = 100;
+    if(S.sel) S.sel.clear();
+    renderList(); return;
+  }
   const b = e.target.closest("button[data-tab]");
   if(!b) return;
   if(S.q.trim()) S.qTab = b.dataset.tab === "all" ? "" : b.dataset.tab;      /* 검색 중: 검색 결과 안에서만 거르기 (원래 탭은 그대로) */
