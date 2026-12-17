@@ -5195,7 +5195,8 @@ async function saveAllImages(btn){
     btn.textContent = `저장 중 ${i+1}/${n}`;
     setActMsg(`이미지 저장 중… ${i+1}/${n}`, "info");
     download(snapBlobs[i], fname(i, n, stamp));
-    if(i < n - 1) await new Promise(r=>setTimeout(r, delayMs));
+    /* 1번·2번 장은 순서가 가끔 바뀌어서, 그 뒤에는 최소 1.3초를 기다려요 (설정값이 더 길면 설정값) */
+    if(i < n - 1) await new Promise(r=>setTimeout(r, i < 2 ? Math.max(1300, delayMs) : delayMs));
   }
   btn.textContent = `${n}장 저장 완료`;
   markUsed("dl");
