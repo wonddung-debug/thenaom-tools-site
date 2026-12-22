@@ -8826,8 +8826,16 @@ $("topAutoFill").addEventListener("click", e => { e.preventDefault(); autoFill()
    - 원글을 쓰고 나서 잠시 뒤: 아주 비슷한 글이 있으면 위에 경고 한 줄
    - 화면이 열려 있는 동안 아직 뼈대가 없는 글을 뒤에서 조금씩 정리해요 (제미나이 무료 한도 안에서) */
 const SIM_API = FAST_API ? "/cardsim" : "";
-const SIM_WARN = 0.90;                 /* 이 이상이면 ‘아주 비슷’ + 저장할 때 경고 */
-const SIM_MID = 0.84;                  /* 이 이상이면 ‘비슷’ */
+/* 12/23 실제 글 120개로 맞춤: 상관없는 글끼리도 0.83쯤(가운데), 100쌍 중 1쌍이 0.89, 전개가 같은 글은 0.915 이상 */
+const SIM_WARN = 0.915;                /* 이 이상이면 ‘아주 비슷’ + 저장할 때 경고 */
+const SIM_MID = 0.89;                  /* 이 이상이면 ‘비슷’ */
+/* 보이는 %: 0.80 이하 0% · 0.89 → 60% · 0.915 → 80% · 0.96 → 95% · 1 → 100% */
+function simPct(s){
+  const P = [[0.80, 0], [0.89, 60], [0.915, 80], [0.96, 95], [1, 100]];
+  if(s <= P[0][0]) return 0;
+  for(let i = 1; i < P.length; i++) if(s <= P[i][0]){ const [a, x] = P[i - 1], [b, y] = P[i]; return Math.round(x + (y - x) * (s - a) / (b - a)); }
+  return 100;
+}
 const SIM = {vecs:new Map(), since:0, scope:"ch", total:0, done:0, started:false, nokey:false, busy:false, warnKey:"", warnSig:"", tTimer:null};
 async function simCall(body, ms){
   if(!SIM_API) throw new Error("thenaom.com 주소에서 열어야 쓸 수 있어요");
@@ -8924,7 +8932,7 @@ async function simFind(){
     const me = SIM.vecs.get(c.id);
     const draw = why => {
       body.innerHTML = top.map(x => `<div class="sim-it" data-key="${esc(x.c.key)}">`
-        + `<div class="sim-h"><span class="sim-pc ${x.s >= SIM_WARN ? "hi" : (x.s >= SIM_MID ? "mid" : "")}">${Math.round(x.s * 100)}% · ${simLabel(x.s)}</span>`
+        + `<div class="sim-h"><span class="sim-pc ${x.s >= SIM_WARN ? "hi" : (x.s >= SIM_MID ? "mid" : "")}">${simPct(x.s)}% · ${simLabel(x.s)}</span>`
         + `<b>${esc(x.c.title || "제목 없음")}</b><button type="button" class="ghost sm" data-simopen="1">열기</button></div>`
         + `<small>${esc(chName(x.c))} · ${esc({none:"미지정", hold:"보류", done:"완료"}[stateOf(x.c)])}</small>`
         + `<div class="sim-why">${why ? esc(why[x.c.id] || "") : "어디가 비슷한지 정리하는 중…"}</div>`
@@ -8962,7 +8970,7 @@ async function simAutoCheck(c, tries){
     const w = $("simWarn");
     if(top && top.length && top[0].s >= SIM_WARN){
       const o = top[0];
-      w.innerHTML = `⚠️ 전개가 아주 비슷한 글이 있어요: <b>${esc(o.c.title || "제목 없음")}</b> (${Math.round(o.s * 100)}%) <button type="button" class="ghost sm" id="simWarnGo">비슷한 글 보기</button>`;
+      w.innerHTML = `⚠️ 전개가 아주 비슷한 글이 있어요: <b>${esc(o.c.title || "제목 없음")}</b> (${simPct(o.s)}%) <button type="button" class="ghost sm" id="simWarnGo">비슷한 글 보기</button>`;
       w.hidden = false;
     }else w.hidden = true;
   }catch(e){}
