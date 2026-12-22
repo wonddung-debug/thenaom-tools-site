@@ -38,9 +38,11 @@ async function quiet(db, fn){
     if(/no such table/i.test(String(e && e.message))){ try{ await db.batch(SCHEMA.map(s => db.prepare(s))); await fn(); }catch(e2){} }
   }
 }
-async function trusted(db, h, uid){
-  try{ const r = await db.prepare("SELECT uid, exp FROM tok WHERE h=?1").bind(h).first(); return !!r && r.uid === uid && r.exp > Date.now(); }
-  catch(e){ return false; }
+/* 로그인 확인과 내용 읽기를 한 번에 물어봐요 (저장소까지 여러 번 오가지 않게). 확인이 안 되면 null */
+async function readTrusted(db, h, uid, qs){
+  const r = await db.batch([db.prepare("SELECT uid, exp FROM tok WHERE h=?1").bind(h)].concat(qs));
+  const t = r[0].results[0];
+  return t && t.uid === uid && t.exp > Date.now() ? r.slice(1).map(x => x.results || []) : null;
 }
 /* 구글이 준 목록을 복사본에 맞춰 넣기 (바뀐 줄만 적어요) */
 async function keepList(db, uid, r){
@@ -82,20 +84,22 @@ export async function onRequestPost(ctx){
   const pass = Object.assign({}, p); delete pass.fresh; delete pass.known; delete pass.vers;
 
   /* 1) 복사본으로 바로 답하기 */
-  if(!fresh && (action === "boot" || (action === "getMany" && vers)) && await trusted(db, h, uid)){
+  if(!fresh && ((action === "boot" && known) || (action === "getMany" && vers))){
     try{
-      if(action === "boot" && known){
-        const m = await db.prepare("SELECT srv, ver, x FROM meta WHERE uid=?1").bind(uid).first();
-        if(m && m.srv > known && m.ver === String(p.chVer || "")){
-          const q = await db.prepare("SELECT j FROM lst WHERE uid=?1").bind(uid).all();
+      if(action === "boot"){
+        const a = await readTrusted(db, h, uid, [
+          db.prepare("SELECT srv, x FROM meta WHERE uid=?1 AND srv > ?2 AND ver = ?3").bind(uid, known, String(p.chVer || "")),
+          db.prepare("SELECT j FROM lst WHERE uid=?1 AND EXISTS(SELECT 1 FROM meta WHERE uid=?1 AND srv > ?2 AND ver = ?3)").bind(uid, known, String(p.chVer || ""))]);
+        const m = a && a[0][0];
+        if(m){
           const x = JSON.parse(m.x); x.serverTime = m.srv; x.cached = 1;
           const head = JSON.stringify(x);
-          return new Response('{"type":"CARD_DB_RESPONSE","requestId":' + JSON.stringify(String(p.requestId || "")) + ',"result":{"contents":[' + q.results.map(r => r.j).join(",") + "]," + head.slice(1) + "}", {headers:HEAD});
+          return new Response('{"type":"CARD_DB_RESPONSE","requestId":' + JSON.stringify(String(p.requestId || "")) + ',"result":{"contents":[' + a[1].map(r => r.j).join(",") + "]," + head.slice(1) + "}", {headers:HEAD});
         }
       }else if(action === "getMany"){
         const ids = (Array.isArray(p.ids) ? p.ids : []).map(String).slice(0, 12);
-        const q = await db.prepare("SELECT f.id, f.upd, f.j FROM full f JOIN lst l ON l.id=f.id AND l.uid=?1 WHERE f.id IN (SELECT value FROM json_each(?2))").bind(uid, JSON.stringify(ids)).all();
-        const got = (q.results || []).filter(r => vers[r.id] && r.upd >= String(vers[r.id]));      /* 목록이 알려 준 것보다 옛날 내용이면 쓰지 않아요 */
+        const a = await readTrusted(db, h, uid, [db.prepare("SELECT f.id, f.upd, f.j FROM full f JOIN lst l ON l.id=f.id AND l.uid=?1 WHERE f.id IN (SELECT value FROM json_each(?2))").bind(uid, JSON.stringify(ids))]);
+        const got = (a ? a[0] : []).filter(r => vers[r.id] && r.upd >= String(vers[r.id]));      /* 목록이 알려 준 것보다 옛날 내용이면 쓰지 않아요 */
         if(ids.length && got.length === ids.length)
           return new Response('{"type":"CARD_DB_RESPONSE","requestId":' + JSON.stringify(String(p.requestId || "")) + ',"result":{"ok":true,"cached":1,"missing":[],"contents":[' + got.map(r => r.j).join(",") + "]}}", {headers:HEAD});
       }
