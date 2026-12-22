@@ -472,6 +472,25 @@ window.BASE_FONTS = Promise.all([].map.call(document.querySelectorAll("link[data
   #topPaste{border:1px dashed var(--accent); color:var(--accent); background:var(--accent-bg)}
   #topAutoFill{border:1px solid var(--accent); color:var(--accent)}
   #topAutoFill:disabled{opacity:.6; cursor:wait}
+  #simWarn,#simBox{order:-1}
+  #simWarn{padding:10px 12px; border:1px solid #e0a800; background:#fff4d6; color:#6b4500; border-radius:10px; font-size:14px; line-height:1.5}
+  #simWarn button{margin-left:6px}
+  #simBox{border:1px solid var(--line); background:var(--panel); border-radius:12px; padding:10px 12px}
+  #simBox .sim-top{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px}
+  #simBox .sim-top .seg{margin:0}
+  #simBox #simX{margin-left:auto}
+  #simBox .sim-msg{padding:10px 2px; color:var(--sub); font-size:14px}
+  #simBox .sim-it{padding:8px 0; border-top:1px solid var(--line)}
+  #simBox .sim-h{display:flex; align-items:center; gap:8px}
+  #simBox .sim-h b{flex:1; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  #simBox .sim-pc{flex:0 0 auto; font-size:12px; font-weight:800; padding:2px 7px; border-radius:999px; background:#eef0f3; color:#555}
+  #simBox .sim-pc.mid{background:#fff4d6; color:#8a5a00}
+  #simBox .sim-pc.hi{background:#ffe1e1; color:#b00020}
+  #simBox small{color:var(--sub); font-size:12px}
+  #simBox .sim-why{font-size:14px; margin-top:3px; line-height:1.5}
+  #simBox .sim-sk{font-size:12px; color:var(--sub); margin-top:4px; line-height:1.5}
+  #simBox .sim-sk summary{cursor:pointer}
+  #simBox .hint{margin:6px 0 0; font-size:12px}
   #topRevise{border:1px solid var(--accent); color:var(--accent)}
   #topRevise:disabled{opacity:.6; cursor:wait}
   #topReviseUndo{border:1px solid var(--line)}
@@ -740,6 +759,7 @@ window.BASE_FONTS = Promise.all([].map.call(document.querySelectorAll("link[data
     #paneTxt, #txtBody{display:contents}
     #emptyMsg{display:none !important}
     #topTools{order:1}
+    #simWarn,#simBox{order:1}
 
     #vaBack{padding:0; align-items:stretch}
     #rsBack{padding:0; align-items:stretch}
@@ -903,8 +923,17 @@ window.BASE_FONTS = Promise.all([].map.call(document.querySelectorAll("link[data
         <button type="button" class="ghost" id="topAutoFill" hidden title="원글을 보고 게시글·고정 댓글·캡션·틱톡 칸을 Claude가 채워요 (후기가 있으면 멤버십 칸도)">✨ 칸 채우기</button>
         <button type="button" class="ghost" id="topRevise" hidden title="원글(필요하면 후기·설명 칸도)을 주문대로 Claude가 고쳐요. 고친 글을 먼저 보여 주고, 확인을 눌러야 들어가요">✏️ 수정 보완</button>
         <button type="button" class="ghost" id="topReviseUndo" hidden title="방금 수정 보완한 것을 그 전으로 되돌려요 (한 번만)">↩ 되돌리기</button>
+        <button type="button" class="ghost" id="topSim" hidden title="전개(줄거리 흐름)가 비슷한 지난 글을 찾아요. 단어가 달라도 이야기 흐름이 같으면 찾아요">🔍 비슷한 글</button>
         <button type="button" class="ghost" id="viewAllBtn" title="게시글·고정 댓글 등 채워진 칸의 글을 잘림 없이 한 번에 봐요">📖 전체 보기</button>
         <button type="button" class="ghost" id="addrCopyBtn" title="이 글을 바로 여는 주소를 복사해요 (로그인한 사람만 열 수 있어요)">🔗 주소 복사</button>
+      </div>
+      <div id="simWarn" hidden></div>
+      <div id="simBox" hidden>
+        <div class="sim-top"><b>🔍 전개가 비슷한 글</b>
+          <div class="seg" id="simSeg"><button type="button" data-sc="ch" class="active">같은 채널</button><button type="button" data-sc="all">전체 채널</button></div>
+          <button type="button" class="ghost sm" id="simX" aria-label="닫기">✕</button></div>
+        <div id="simList"></div>
+        <p class="hint" id="simFoot"></p>
       </div>
       <div id="loadMsg" hidden><span id="loadTxt"></span><button type="button" class="ghost sm" id="loadRetry" hidden>다시 불러오기</button></div>
       <!-- 사진 설정 (PC): 원글 위에 한 칸으로 보여요. 접고 펼 수 있어요 -->
@@ -5996,6 +6025,7 @@ function queueSave(c, fields, delay){
   });
   e.v++;
   c.updatedAt = new Date().toISOString();
+  if("rawText" in fields && c === S.cur){ try{ simTouched(c); }catch(err){} }
   saveOut();
   writeCacheSoon();
   setSaveSt("wait");
@@ -8740,6 +8770,7 @@ function updateAutoFillBtn(){
   b.disabled = afBusy;
   if(!afBusy) b.textContent = c && !(c.rawText || "").trim() ? "✨ 자동 쓰기" : "✨ 칸 채우기";
   try{ updateReviseBtn(); }catch(e){}
+  try{ updateSimBtn(); }catch(e){}
   b.title = c && !(c.rawText || "").trim() ? "소재를 적으면 원글(사랑추구권은 후기까지)과 설명 칸을 Claude가 한 번에 써요 (미지정으로 저장)" : "원글을 보고 게시글·고정 댓글·캡션·틱톡 칸을 Claude가 채워요 (후기가 있으면 멤버십 칸도)";
 }
 async function autoFill(){
@@ -8788,6 +8819,197 @@ async function autoFill(){
   }
 }
 $("topAutoFill").addEventListener("click", e => { e.preventDefault(); autoFill(); });
+
+/* ---------- 🔍 비슷한 글 (12/23) ----------
+   글마다 '전개 뼈대'를 제미나이로 뽑아 뜻으로 비교해요 (서버: functions/cardsim.js).
+   - 🔍 비슷한 글 버튼: 같은 채널(또는 전체)에서 전개가 비슷한 글 3개와 어디가 비슷한지
+   - 원글을 쓰고 나서 잠시 뒤: 아주 비슷한 글이 있으면 위에 경고 한 줄
+   - 화면이 열려 있는 동안 아직 뼈대가 없는 글을 뒤에서 조금씩 정리해요 (제미나이 무료 한도 안에서) */
+const SIM_API = FAST_API ? "/cardsim" : "";
+const SIM_WARN = 0.90;                 /* 이 이상이면 ‘아주 비슷’ + 저장할 때 경고 */
+const SIM_MID = 0.84;                  /* 이 이상이면 ‘비슷’ */
+const SIM = {vecs:new Map(), since:0, scope:"ch", total:0, done:0, started:false, nokey:false, busy:false, warnKey:"", warnSig:"", tTimer:null};
+async function simCall(body, ms){
+  if(!SIM_API) throw new Error("thenaom.com 주소에서 열어야 쓸 수 있어요");
+  const ctrl = window.AbortController ? new AbortController() : null;
+  const t = setTimeout(() => { if(ctrl) ctrl.abort(); }, ms || 120000);
+  try{
+    const res = await fetch(SIM_API, {method:"POST", headers:{"content-type":"text/plain"}, credentials:"omit", signal:ctrl ? ctrl.signal : undefined,
+      body:JSON.stringify(Object.assign({}, body, {userId:S.uid, token:LS.raw(TOKEN_KEY), requestId:"s" + Date.now().toString(36)}))});
+    if(!res.ok) throw new Error("비슷한 글 서버가 답하지 않아요 (" + res.status + ")");
+    const d = await res.json();
+    const r = (d && d.result) || {};
+    if(r.code === "NOKEY") SIM.nokey = true;
+    return r;
+  }catch(e){
+    if(e && e.name === "AbortError") throw new Error("비슷한 글 서버가 너무 오래 걸려요");
+    throw e;
+  }finally{ clearTimeout(t); }
+}
+const simSleep = ms => new Promise(r => setTimeout(r, ms));
+function simDecode(b64){
+  const s = atob(b64 || ""), a = new Int8Array(s.length);
+  let n = 0;
+  for(let i = 0; i < s.length; i++){ const x = (s.charCodeAt(i) << 24) >> 24; a[i] = x; n += x * x; }
+  return {v:a, n:Math.sqrt(n) || 1};
+}
+async function simLoadVecs(){
+  const r = await simCall({action:"simVecs", since:SIM.since});
+  if(!r.ok) throw new Error(r.error || "비교 자료를 받지 못했어요");
+  let top = SIM.since;
+  (r.rows || []).forEach(x => { SIM.vecs.set(x.id, Object.assign({sk:x.sk}, simDecode(x.q))); top = Math.max(top, Number(x.at) || 0); });
+  (r.gone || []).forEach(x => { SIM.vecs.delete(x.id); top = Math.max(top, Number(x.at) || 0); });
+  SIM.since = top;
+}
+function simScore(a, b){
+  const x = a.v, y = b.v, L = Math.min(x.length, y.length);
+  let d = 0;
+  for(let i = 0; i < L; i++) d += x[i] * y[i];
+  return d / (a.n * b.n);
+}
+const simLabel = s => s >= SIM_WARN ? "아주 비슷" : (s >= SIM_MID ? "비슷" : "조금");
+/* 이 글의 뼈대를 먼저 최신으로 만들어요 (저장 안 된 것도 먼저 보내고) */
+async function simReady(c, say){
+  try{ await flush(); }catch(e){}
+  if(!c.id) throw new Error("글이 아직 저장되지 않았어요. 잠시 뒤 다시 눌러 주세요");
+  for(let k = 0; k < 8; k++){
+    const r = await simCall({action:"simIndex", prio:[c.id]});
+    if(r.ok === false){
+      if(r.code === "WAIT"){ if(say) say("제미나이 무료 한도에 잠깐 걸려서 30초 기다리는 중…"); await simSleep(r.wait || 30000); continue; }
+      throw new Error(r.error || "뼈대를 만들지 못했어요");
+    }
+    if(typeof r.total === "number"){ SIM.total = r.total; SIM.done = r.done; }
+    if(!r.prioLeft) break;
+    await simSleep(r.busy ? 4000 : 1500);
+  }
+  await simLoadVecs();
+}
+function simTop(c, scope, n){
+  const me = SIM.vecs.get(c.id);
+  if(!me) return null;
+  const out = [];
+  S.contents.forEach(o => {
+    if(!o.id || o.id === c.id || isReview(o)) return;
+    if(scope !== "all" && o.channelId !== c.channelId) return;
+    const v = SIM.vecs.get(o.id);
+    if(v) out.push({c:o, s:simScore(me, v)});
+  });
+  out.sort((a, b) => b.s - a.s);
+  return out.slice(0, n || 3);
+}
+
+/* 패널 */
+function simOpen(){ $("simBox").hidden = false; simFind(); }
+function simClose(){ $("simBox").hidden = true; }
+function simStatusLine(){
+  const el = $("simFoot"); if(!el) return;
+  if(SIM.nokey){ el.textContent = "제미나이 키가 아직 설정되지 않았어요."; return; }
+  el.textContent = SIM.total ? (SIM.done >= SIM.total ? `뼈대 정리 완료 · 글 ${SIM.total}개` : `지난 글 뼈대 정리 중 ${SIM.done}/${SIM.total} (화면을 열어 두면 계속 진행돼요)`) : "";
+}
+async function simFind(){
+  const c = S.cur, body = $("simList");
+  if(!c || SIM.busy) return;
+  const say = t => { body.innerHTML = `<div class="sim-msg">${esc(t)}</div>`; };
+  if(isReview(c)){ say("후기는 비교하지 않아요. 원글에서 눌러 주세요."); return; }
+  if((c.rawText || "").trim().length < 40){ say("원글이 너무 짧아서 비교할 수 없어요."); return; }
+  SIM.busy = true;
+  [...document.querySelectorAll("#simSeg button")].forEach(b => b.classList.toggle("active", b.dataset.sc === SIM.scope));
+  say("이 글의 전개 뼈대를 만들고 비교하는 중…");
+  try{
+    await simReady(c, say);
+    if(S.cur !== c) return;
+    const top = simTop(c, SIM.scope, 3);
+    if(!top){ say("이 글은 뼈대를 만들지 못했어요 (글이 너무 짧거나 후기예요)."); return; }
+    if(!top.length){ say(SIM.scope === "all" ? "비교할 다른 글이 아직 없어요." : "같은 채널에 비교할 글이 아직 없어요. ‘전체 채널’로 바꿔 보세요."); return; }
+    const me = SIM.vecs.get(c.id);
+    const draw = why => {
+      body.innerHTML = top.map(x => `<div class="sim-it" data-key="${esc(x.c.key)}">`
+        + `<div class="sim-h"><span class="sim-pc ${x.s >= SIM_WARN ? "hi" : (x.s >= SIM_MID ? "mid" : "")}">${Math.round(x.s * 100)}% · ${simLabel(x.s)}</span>`
+        + `<b>${esc(x.c.title || "제목 없음")}</b><button type="button" class="ghost sm" data-simopen="1">열기</button></div>`
+        + `<small>${esc(chName(x.c))} · ${esc({none:"미지정", hold:"보류", done:"완료"}[stateOf(x.c)])}</small>`
+        + `<div class="sim-why">${why ? esc(why[x.c.id] || "") : "어디가 비슷한지 정리하는 중…"}</div>`
+        + `<details class="sim-sk"><summary>그 글의 뼈대</summary>${esc((SIM.vecs.get(x.c.id) || {}).sk || "")}</details></div>`).join("")
+        + `<details class="sim-sk"><summary>이 글의 뼈대</summary>${esc(me.sk || "")}</details>`;
+    };
+    draw(null);
+    const w = await simCall({action:"simWhy", base:c.id, ids:top.map(x => x.c.id)}).catch(() => null);
+    if(S.cur === c && !$("simBox").hidden) draw(w && w.ok ? w.why || {} : {});
+  }catch(e){
+    say(e.message || String(e));
+  }finally{
+    SIM.busy = false; simStatusLine();
+  }
+}
+
+/* 원글을 쓰고 20초 쉬면: 같은 채널에 아주 비슷한 글이 있는지 보고 경고 한 줄 */
+function simTouched(c){
+  if(!SIM_API || SIM.nokey || !c) return;
+  clearTimeout(SIM.tTimer);
+  SIM.tTimer = setTimeout(() => simAutoCheck(c, 0), 20000);
+}
+async function simAutoCheck(c, tries){
+  if(S.cur !== c || isReview(c) || (c.rawText || "").trim().length < 40) return;
+  if(!c.id){ if(tries < 6) SIM.tTimer = setTimeout(() => simAutoCheck(c, tries + 1), 10000); return; }
+  const sig = c.rawText;
+  if(SIM.warnKey === c.key && SIM.warnSig === sig) return;
+  if(SIM.busy){ SIM.tTimer = setTimeout(() => simAutoCheck(c, tries), 8000); return; }
+  SIM.busy = true;
+  try{
+    await simReady(c);
+    if(S.cur !== c || c.rawText !== sig) return;
+    const top = simTop(c, "ch", 1);
+    SIM.warnKey = c.key; SIM.warnSig = sig;
+    const w = $("simWarn");
+    if(top && top.length && top[0].s >= SIM_WARN){
+      const o = top[0];
+      w.innerHTML = `⚠️ 전개가 아주 비슷한 글이 있어요: <b>${esc(o.c.title || "제목 없음")}</b> (${Math.round(o.s * 100)}%) <button type="button" class="ghost sm" id="simWarnGo">비슷한 글 보기</button>`;
+      w.hidden = false;
+    }else w.hidden = true;
+  }catch(e){}
+  finally{ SIM.busy = false; simStatusLine(); }
+}
+/* 글을 바꿔 열면 버튼·경고·패널을 그 글에 맞춰요 (updateAutoFillBtn 에서 불러요) */
+function updateSimBtn(){
+  const b = $("topSim"); if(!b) return;
+  const c = S.cur;
+  b.hidden = !SIM_API || !c || isReview(c);
+  if(!c || SIM.warnKey !== c.key){ $("simWarn").hidden = true; }
+  if(c && $("simBox").dataset.key !== c.key){ $("simBox").dataset.key = c.key; if(!$("simBox").hidden) simFind(); }
+}
+/* 지난 글 뼈대 정리: 화면이 열려 있는 동안 8초에 한 번 12개씩 */
+async function simBackfill(){
+  SIM.started = true;
+  let fails = 0;
+  for(;;){
+    let r;
+    try{ r = await simCall({action:"simStatus"}); }catch(e){ r = null; }
+    if(r && r.ok === false && r.code === "AUTH") return;
+    if(r && r.ok){ SIM.total = r.total; SIM.done = r.done; if(!r.key){ SIM.nokey = true; simStatusLine(); return; } }
+    simStatusLine();
+    if(r && r.ok && r.done >= r.total) return;
+    if(!SIM.busy){
+      try{
+        const x = await simCall({action:"simIndex"});
+        if(x.ok === false){ if(x.code === "NOKEY") return; await simSleep(x.wait || 60000); if(++fails > 20) return; continue; }
+        fails = 0;
+        if(typeof x.total === "number"){ SIM.total = x.total; SIM.done = x.done; }
+        simStatusLine();
+        if(x.done >= x.total) return;
+      }catch(e){ if(++fails > 20) return; await simSleep(60000); continue; }
+    }
+    await simSleep(8000);
+  }
+}
+setInterval(() => { if(!SIM.started && SIM_API && S.loaded && S.uid) simBackfill(); }, 5000);
+$("topSim").addEventListener("click", e => { e.preventDefault(); if($("simBox").hidden) simOpen(); else simClose(); });
+$("simX").addEventListener("click", simClose);
+$("simSeg").addEventListener("click", e => { const b = e.target.closest("button[data-sc]"); if(!b) return; SIM.scope = b.dataset.sc; simFind(); });
+$("simList").addEventListener("click", e => {
+  if(!e.target.closest("[data-simopen]")) return;
+  const it = e.target.closest(".sim-it"), c = it && S.contents.find(x => x.key === it.dataset.key);
+  if(c) openContent(c);
+});
+$("simWarn").addEventListener("click", e => { if(e.target.closest("#simWarnGo")) simOpen(); });
 
 /* ---------- ✨ 자동 쓰기 (새 글: 원글 → 사랑추구권은 후기 → 설명 칸, 2026-11-24) ----------
    소재(비우면 알아서)·후기 결말 방향(비우면 알아서)을 받아 서버가 한 번에 써요. 저장은 ‘미지정’(보류 아님). */
