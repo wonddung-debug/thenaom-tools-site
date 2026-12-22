@@ -6,8 +6,18 @@
 <title>콘텐츠 작업실</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Gothic+A1:wght@400;500;700&family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=IBM+Plex+Sans+KR:wght@400;500;700&family=Jua&family=Maru+Buri:wght@400;700&family=Nanum+Gothic:wght@400;700&family=Nanum+Myeongjo:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<!-- 글꼴 정보는 뒤에서 받아요 (12/22): 예전에는 이걸 다 받을 때까지 화면이 비어 있었어요. 카드 그림은 글꼴이 준비된 뒤에 그려요 -->
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Gothic+A1:wght@400;500;700&family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=IBM+Plex+Sans+KR:wght@400;500;700&family=Jua&family=Maru+Buri:wght@400;700&family=Nanum+Gothic:wght@400;700&family=Nanum+Myeongjo:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@400;700&display=swap" rel="stylesheet" media="print" data-base="1">
+<link rel="stylesheet" media="print" data-base="1" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<script>
+window.BASE_FONTS = Promise.all([].map.call(document.querySelectorAll("link[data-base]"), function(l){
+  return new Promise(function(res){
+    function done(){ l.media = "all"; res(); }
+    if(l.sheet) return done();
+    l.onload = done; l.onerror = res; setTimeout(res, 8000);
+  });
+}));
+</script>
 <style>
   /* 추가 한글 웹폰트 (눈누 CDN) */
   @font-face {
@@ -415,6 +425,7 @@
   .tabs3{display:flex; gap:6px; margin:8px 0 2px}
   .tabs3 button{flex:1; padding:7px 4px; font-size:13px; font-weight:700; border:1px solid var(--line); border-radius:8px; background:var(--panel); color:var(--sub); cursor:pointer}
   .tabs3 button.on{background:var(--accent); border-color:var(--accent); color:#fff}
+  #igSort{width:100%; margin:6px 0 0; padding:7px 8px; font-size:13px}
   .tabs3 button.rvf{flex:0 0 auto; padding:7px 10px}
   .tabs3 button.rvf.on{background:#fff4d6; border-color:#e0a800; color:#8a5a00}
   .it{display:flex; gap:10px; align-items:flex-start; padding:10px; border:1px solid var(--line); border-radius:10px; background:var(--panel); margin-top:6px}
@@ -426,6 +437,15 @@
   .tgs{display:flex; flex-wrap:wrap; gap:4px; margin-top:6px}
   .tg{display:inline-block; font-size:11px; font-weight:600; padding:1px 6px; border-radius:4px; background:var(--ok-bg); color:var(--ok-ink); border:1px solid transparent; white-space:nowrap}
   .tg.e{background:transparent; color:var(--sub); border-color:var(--line); font-weight:500}
+  .igs{display:flex; flex-wrap:wrap; gap:2px 10px; margin-top:5px; font-size:12.5px; font-weight:700; color:var(--ink)}
+  .igs i{font-style:normal; font-weight:500; color:var(--sub)}
+  .pb-row .igs{flex-basis:100%; margin-top:0; font-size:14px}
+  .igc{flex-basis:100%; min-width:0; border-top:1px solid var(--line); padding-top:8px; display:flex; flex-direction:column; gap:8px}
+  .igc-v{display:flex; flex-wrap:wrap; gap:4px 12px; align-items:baseline} .igc-v b{font-size:16px} .igc-v span{color:var(--sub); font-size:13px}
+  .igc-h{display:flex; align-items:center; justify-content:space-between; gap:8px}
+  .igc-l{max-height:340px; overflow:auto; display:flex; flex-direction:column; gap:6px}
+  .igc-i{display:flex; gap:8px; align-items:flex-start; justify-content:space-between; border-bottom:1px solid var(--line); padding-bottom:6px}
+  .igc-i p{margin:0; line-height:1.5; overflow-wrap:anywhere} .igc-i small{color:var(--sub)} .igc-i button{flex:none}
   .tg.un{background:#FFEDD5; color:#9A3412; border-color:#FDBA74; font-weight:700}
   .hint.un{color:#9A3412}
   .cprow .cpl small.un{color:#9A3412; font-weight:700}
@@ -851,6 +871,7 @@
       <button type="button" class="ghost" id="selBtn" title="여러 개 골라서 보류·삭제">선택</button>
     </div>
     <div class="tabs3" id="tabs3"></div>
+    <select id="igSort" aria-label="목록 순서" hidden><option value="">순서: 기본</option><option value="view">인스타 조회 많은 순</option><option value="like">인스타 좋아요 많은 순</option><option value="com">인스타 댓글 많은 순</option></select>
     <div id="selHead" hidden>
       <span id="selCount">0개 선택됨</span>
       <button type="button" class="ghost sm" id="selAll">전체 선택</button>
@@ -1072,6 +1093,10 @@
           <div>
             <label class="lbl" for="chName">채널 이름</label>
             <input type="text" id="chName" maxlength="40">
+          </div>
+          <div>
+            <label class="lbl" for="chIgId">인스타 아이디</label>
+            <input type="text" id="chIgId" maxlength="31" placeholder="예: @my_channel" autocomplete="off" autocapitalize="off" spellcheck="false" title="적어 두면 인스타에 올린 글을 찾아 자동으로 등록하고 좋아요·댓글 수를 보여 줘요 (비즈니스·크리에이터 계정만)">
           </div>
           <div>
             <label class="lbl" for="aspectRatio">이미지 비율</label>
@@ -1887,6 +1912,7 @@ function collectCurrentSettings(name){
   return {
     ...ex,
     coupang: readCpUI(),
+    igId: ($("chIgId").value || "").trim().replace(/^@/, "").toLowerCase().replace(/[^a-z0-9._]/g, "").slice(0, 30),
     name,
     aspectRatio: $("aspectRatio").value,
     wmType: $("wmType").value,
@@ -2428,7 +2454,7 @@ let keepArchiveSettings = false, archiveNote = "", archiveChannel = "";
 /* 구글 폰트는 고를 때만 불러옵니다 (폰트마다 따로 요청 → 하나가 실패해도 다른 폰트는 정상) */
 const gfLoaded = {};
 function ensureFont(f){
-  if(!f.gf) return Promise.resolve(true);
+  if(!f.gf) return (window.BASE_FONTS || Promise.resolve()).then(() => true);
   if(gfLoaded[f.gf]) return gfLoaded[f.gf];
   return gfLoaded[f.gf] = new Promise(res=>{
     const l = document.createElement("link");
@@ -6102,6 +6128,7 @@ function boot(silent){
       if(!S.cur && isWide() && S.mode === "work") newDraft({silent:true, focus:true});
       scheduleRefreshStale();
       schedulePrefetch();
+      igSyncSoon(3500);
       if(saveKind === "ok") setSaveSt("ok");        /* ‘확인 시각’ 갱신 */
     }catch(e){
       if(!silent || !S.loaded) toast("목록을 불러오지 못했어요: " + (e.message || e), "bad");
@@ -6391,12 +6418,12 @@ function itemHtml(c){
     return `<div class="it${pk ? " picked" : ""}" data-key="${esc(c.key)}">`
       + `<button type="button" class="sk${pk ? " on" : ""}" data-act="sel" aria-pressed="${pk}" aria-label="${pk ? "선택 해제" : "삭제할 글로 선택"}"></button>`
       + `<button type="button" class="ib" data-act="sel"><b>${ttl}</b>`
-      + `<small>${esc(chName(c))} · ${when}${owner}${pend}</small><span class="tgs">${tags}</span></button></div>`;
+      + `<small>${esc(chName(c))} · ${when}${owner}${pend}</small>${igNumHtml(c)}<span class="tgs">${tags}</span></button></div>`;
   }
   return `<div class="it${on ? " on" : ""}" data-key="${esc(c.key)}">`
     + `<button type="button" class="ck${c.doneAt ? " d" : ""}" data-act="done" aria-label="${c.doneAt ? "완료 취소" : "작업 완료로 표시"}" title="${c.doneAt ? "완료 취소" : "작업 완료"}"></button>`
     + `<button type="button" class="ib" data-act="open"><b>${ttl}</b>`
-    + `<small>${esc(chName(c))} · ${when}${owner}${pend}</small><span class="tgs">${tags}</span></button></div>`;
+    + `<small>${esc(chName(c))} · ${when}${owner}${pend}</small>${igNumHtml(c)}<span class="tgs">${tags}</span></button></div>`;
 }
 function renderList(){
   clearTimeout(listTimer); listTimer = null;
@@ -6428,6 +6455,9 @@ function renderList(){
     items = groupReviews(items);
   }
   else items.sort((a, b) => (T(b.createdAt) || Infinity) - (T(a.createdAt) || Infinity));
+  if(S.igSort === undefined){ S.igSort = LS.get(keyOf("igsort"), "") || ""; $("igSort").value = S.igSort; }
+  $("igSort").hidden = !igHasCh();
+  if(S.igSort && igHasCh()) items = igSortItems(items);
   const host = $("items");
   if(!items.length){ S.visKeys = []; host.innerHTML = `<div class="empty">${esc(emptyText(q))}</div>`; updateSelUI(); return; }
   const more = items.length > doneLimit;
@@ -8028,7 +8058,7 @@ function renderPubBox(){
     row.append(st);
     if(x){ const a = vaMk("a", "", "열기 ↗"); a.href = x.u; a.target = "_blank"; a.rel = "noopener"; row.append(a); }
     const b = vaMk("button", "ghost sm", x ? "고치기" : "주소 넣기"); b.type = "button"; b.dataset.pe = r.m; row.append(b);
-    if(r.m === "ig" && !x && igCan(c)){ const g = vaMk("button", "ghost sm", "📥 가져오기"); g.type = "button"; g.dataset.pg = "ig"; g.title = "내 컴퓨터 분석툴에서 인스타 글 주소를 가져와요"; row.append(g); }
+    if(r.m === "ig" && !x && igCan(c)){ const g = vaMk("button", "ghost sm", "📥 가져오기"); g.type = "button"; g.dataset.pg = "ig"; g.title = "인스타에 올린 글에서 같은 글을 찾아 주소를 가져와요"; row.append(g); }
     if(pubEdit === r.m){
       const ed = vaMk("div", "pb-ed");
       const u = vaMk("input"); u.type = "url"; u.id = "pbUrl"; u.placeholder = "올린 글 주소 붙여넣기 (비우면 ‘안 올림’)"; u.value = x ? x.u : "";
@@ -8039,6 +8069,7 @@ function renderPubBox(){
       const no = vaMk("button", "ghost sm", "취소"); no.type = "button"; no.dataset.pc = "1";
       ed.append(u, t, ok, no); row.append(ed);
     }
+    if(r.m === "ig" && x){ const g = igStatOf(c); if(g){ row.append(igNumEl(g)); if(g[7]){ const cb = vaMk("button", "ghost sm", IGC.code === g[0] ? "댓글 접기" : "💬 투표·베스트 댓글"); cb.type = "button"; cb.dataset.igc = "1"; row.append(cb); if(IGC.code === g[0]) row.append(igcEl()); } } }
     box.append(row);
   });
   if(info.imp) box.append(vaMk("div", "pb-note", "올린 글에서 거꾸로 가져온 글이라 카드 원문은 없어요."));
@@ -8213,14 +8244,16 @@ async function ytFindRecent(c){
    - 분석툴이 꺼져 있으면 안내만 하고 아무것도 바꾸지 않아요. 영상(릴스)은 가져오지 않아요. 틱톡은 가져오지 않아요. */
 const IG_LOCAL = "http://127.0.0.1:8090/api/ig/links";
 const IG_AUTO_CH = ["사랑추구권"];
-const igCan = c => !!c && !isReview(c) && IG_AUTO_CH.includes((channelFor(c) || {}).name) && !offListOf(c).includes("instagram_caption");
+const igCan = c => !!c && !isReview(c) && igChOn(channelFor(c)) && !offListOf(c).includes("instagram_caption");
 async function igLoadPosts(){
+  const cloud = await igStatLoad(true);
+  if(cloud) return {posts:igPostsForMatch()};
   let r;
   try{
     const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 8000);
     const res = await fetch(IG_LOCAL, {signal:ac.signal}); clearTimeout(tm);
     r = await res.json();
-  }catch(e){ return {err:"내 컴퓨터의 분석툴(post_tracker)을 켜 둔 PC에서 눌러 주세요. (크롬이 ‘내 기기 접근’을 물으면 허용)"}; }
+  }catch(e){ return {err:"인스타 기록을 받지 못했어요. 잠시 뒤 다시 눌러 주세요."}; }
   if(!r || !r.ok || !Array.isArray(r.posts)) return {err:"인스타 글 목록을 받지 못했어요."};
   return {posts:r.posts.filter(p => p.mt === "CAROUSEL_ALBUM" && p.txt)};          /* 카드뉴스만 */
 }
@@ -8274,13 +8307,13 @@ function igSaveLink(row, p){
 /* 지금 열어 둔 글 하나 */
 async function igFetchOne(c){
   if(!igCan(c) || c.full === false || pubOf(c).ig) return;
-  toast("내 컴퓨터 분석툴에서 인스타 글을 찾는 중…");
+  toast("인스타에 올린 글을 찾는 중…");
   const r = await igLoadPosts();
   if(r.err){ toast(r.err, "er"); return; }
-  const res = igAutoMatch(r.posts, [c], {known:PUBV.rows});
+  const res = igAutoMatch(r.posts.filter(igPostFor(channelFor(c))), [c], {known:PUBV.rows});
   if(res.saved.length){ toast("인스타 주소를 찾아서 등록했어요"); }
   else if(res.unsure.length){ toast("비슷한 글이 있는데 확실하지 않아서 넣지 않았어요. 주소를 직접 넣어 주세요."); }
-  else toast("분석툴의 인스타 글 중에 같은 글이 없어요. 아직 안 올렸거나 분석툴이 아직 못 받은 글이에요.");
+  else toast("인스타에 올린 글 중에 같은 글이 없어요. 아직 안 올렸거나 방금 올린 글이에요.");
   if(S.cur === c) renderPubBox();
   PUBV.at = 0; renderList();
 }
@@ -8288,13 +8321,242 @@ async function igFetchOne(c){
 async function igFetchAll(){
   const rows = PUBV.rows.filter(c => (!PUBV.chan || c.channelId === PUBV.chan) && igCan(c));
   if(!rows.length){ toast("가져올 글이 없어요."); return; }
-  toast("내 컴퓨터 분석툴에서 인스타 글을 찾는 중…");
+  toast("인스타에 올린 글을 찾는 중…");
   const r = await igLoadPosts();
   if(r.err){ toast(r.err, "er"); return; }
-  const res = igAutoMatch(r.posts, rows, {known:PUBV.rows});
+  const res = {saved:[], unsure:[], none:0};
+  S.channels.filter(igChOn).forEach(ch => { const cs = rows.filter(c => channelFor(c) === ch); if(!cs.length) return; const x = igAutoMatch(r.posts.filter(igPostFor(ch)), cs, {known:PUBV.rows}); res.saved.push(...x.saved); res.unsure.push(...x.unsure); res.none += x.none; });
   toast(`인스타 주소 ${res.saved.length}개 등록 · 확실하지 않아 건너뜀 ${res.unsure.length}개 · 못 찾음 ${res.none}개`);
   PUBV.at = Date.now(); renderPubView(); renderList();
   if(S.cur) renderPubBox();
+}
+
+/* ================= 인스타 숫자 · 올라간 글 자동 체크 (사랑추구권, 12/22) =================
+   구글에서 5분마다 도는 ‘조회수 기록기’가 인스타 공식 연결로 받은 글별 좋아요·댓글·조회수를 읽어 와요. 내 컴퓨터가 꺼져 있어도 돼요.
+   - 기록기는 card 로그인을 확인한 뒤에만 숫자를 줘요. 비밀 열쇠는 이 화면에 없어요.
+   - 받은 숫자는 기기에 적어 두고 먼저 보여 준 다음 뒤에서 새로 받아서, 목록이 뜨는 속도는 그대로예요.
+   - 인스타 주소가 없는 글은 캡션(없으면 원글)이 확실히 같은 글만 자동으로 등록해요. 이미 있는 주소는 건드리지 않아요. */
+const IG_CLOUD = "https://script.google.com/macros/s/AKfycbxnYAqpQXna66vIYhnP2hOEcH704CBRsrDFsqZIxQuTBPADU81S29FreMTLD64IwYmR/exec";
+const IG_EVERY = 5 * 60000;
+const IGS = {uid:"", at:0, got:0, posts:[], by:new Map(), idx:{}, tried:{}, busy:false, timer:null, failAt:0};
+const igCodeOf = u => { const m = /\/(?:p|reel)\/([\w-]+)/.exec(u || ""); return m ? m[1] : ""; };
+function igStatInit(){
+  if(IGS.uid === S.uid) return;
+  Object.assign(IGS, {uid:S.uid, at:0, got:0, posts:[], by:new Map(), idx:LS.get(keyOf("igx"), {}) || {}, tried:LS.get(keyOf("igtry"), {}) || {}, failAt:0});
+  const o = LS.get(keyOf("igst"), null);
+  if(o && Array.isArray(o.posts)) igStatSet(o.posts, o.at, o.got);
+}
+function igStatSet(posts, at, got){
+  IGS.posts = posts; IGS.at = at || 0; IGS.got = got || 0;
+  IGS.by = new Map(posts.map(p => [p[0], p]));
+}
+/* 이 글의 인스타 주소 글자: 내용을 받은 글은 등록 정보에서, 목록만 받은 글은 적어 둔 표에서 */
+function igCodeFor(c){
+  if(!c || !c.id) return "";
+  if(c.full !== false){ const x = pubOf(c).ig; return x ? igCodeOf(x.u) : ""; }
+  const k = IGS.idx[c.id];
+  return k ? (k.c || "") : "";
+}
+function igStatOf(c){ igStatInit(); const k = igCodeFor(c); return k ? (IGS.by.get(k) || null) : null; }
+const igNum = n => n == null ? "–" : (n >= 10000 ? (Math.floor(n / 1000) / 10).toLocaleString() + "만" : n.toLocaleString());
+function igNumHtml(c){
+  const g = igStatOf(c);
+  return g ? `<span class="igs" title="인스타 좋아요 · 댓글 · 조회수"><span>❤️ ${igNum(g[4])}</span><span>💬 ${igNum(g[5])}</span><span>👁 ${igNum(g[6])}</span></span>` : "";
+}
+function igNumEl(g){
+  const w = vaMk("span", "igs");
+  w.append(vaMk("span", "", "❤️ 좋아요 " + igNum(g[4])), vaMk("span", "", "💬 댓글 " + igNum(g[5])), vaMk("span", "", "👁 조회 " + igNum(g[6])));
+  if(IGS.at) w.append(vaMk("i", "", hhmm(IGS.at * 1000) + " 기준"));
+  return w;
+}
+/* 채널의 인스타 아이디 (채널 디자인 → 채널). 사랑추구권은 기록기에 직접 연결돼 있어서 안 적어도 돼요 */
+const igIdOf = ch => String((ch && ch.igId) || "").trim().replace(/^@/, "").toLowerCase();
+const igChOn = ch => !!ch && (IG_AUTO_CH.includes(ch.name) || !!igIdOf(ch));
+/* 댓글 보기: 1번·2번 투표 수 + 좋아요 많은 댓글 */
+const IGC = {code:"", loading:false, err:"", data:null};
+async function igcOpen(c){
+  const g = igStatOf(c);
+  if(!g) return;
+  if(IGC.code === g[0] && !IGC.err){ IGC.code = ""; renderPubBox(); return; }        /* 한 번 더 누르면 접기 */
+  Object.assign(IGC, {code:g[0], loading:true, err:"", data:null});
+  renderPubBox();
+  let r = null;
+  try{
+    const res = await fetch(IG_CLOUD, {method:"POST", body:JSON.stringify({card:1, userId:S.uid, token:LS.raw(TOKEN_KEY), comments:g[7]}), credentials:"omit", redirect:"follow"});
+    r = await res.json();
+  }catch(e){ r = null; }
+  if(IGC.code !== g[0]) return;
+  IGC.loading = false;
+  if(r && r.ok) IGC.data = r; else IGC.err = (r && r.error) || "댓글을 받지 못했어요. 다시 눌러 주세요.";
+  if(S.cur === c) renderPubBox();
+}
+function igcEl(){
+  const w = vaMk("div", "igc");
+  if(IGC.loading){ w.append(vaMk("div", "pb-note", "댓글을 받는 중…")); return w; }
+  if(IGC.err){ w.append(vaMk("div", "pb-note", IGC.err)); return w; }
+  const d = IGC.data; if(!d) return w;
+  const v = vaMk("div", "igc-v"), sum = d.cnt.one + d.cnt.two;
+  v.append(vaMk("b", "", "1번 " + d.cnt.one), vaMk("b", "", "2번 " + d.cnt.two));
+  if(sum) v.append(vaMk("span", "", `(${Math.round(d.cnt.one / sum * 100)}% : ${100 - Math.round(d.cnt.one / sum * 100)}%)`));
+  if(d.cnt.both) v.append(vaMk("span", "", "둘 다 적음 " + d.cnt.both));
+  v.append(vaMk("span", "", "그 밖 " + d.cnt.other), vaMk("span", "", `댓글 ${d.n}개${d.full ? "" : " (많아서 일부만)"}`));
+  w.append(v);
+  if(!d.best.length){ w.append(vaMk("div", "pb-note", "번호 말고 글이 적힌 댓글이 아직 없어요.")); return w; }
+  const hd = vaMk("div", "igc-h"); hd.append(vaMk("b", "", "베스트 댓글 (좋아요순)"));
+  const all = vaMk("button", "ghost sm", "위 10개 복사"); all.type = "button"; all.dataset.cc = "all"; hd.append(all); w.append(hd);
+  const box = vaMk("div", "igc-l");
+  d.best.forEach((b, i) => {
+    const r = vaMk("div", "igc-i");
+    const m = vaMk("small", "", `❤️ ${b[0]}` + (b[3] ? " · @" + b[3] : "") + (b[2] === "one" ? " · 1번" : (b[2] === "two" ? " · 2번" : "")));
+    const t = vaMk("div", ""); t.append(vaMk("p", "", b[1]), m);
+    const cp = vaMk("button", "ghost sm", "복사"); cp.type = "button"; cp.dataset.cc = String(i);
+    r.append(t, cp); box.append(r);
+  });
+  w.append(box);
+  return w;
+}
+$("pubBox").addEventListener("click", async e => {
+  if(e.target.closest("[data-igc]")){ if(S.cur) igcOpen(S.cur); return; }
+  const b = e.target.closest("[data-cc]");
+  if(!b || !IGC.data) return;
+  const L = IGC.data.best, txt = b.dataset.cc === "all" ? L.slice(0, 10).map(x => x[1]).join("\n\n") : (L[+b.dataset.cc] || [])[1];
+  if(txt && await copyText(txt)) toast("댓글을 복사했어요");
+});
+/* 반응 좋은 순: 목록 순서를 인스타 숫자로 */
+const IG_SORTS = {like:4, com:5, view:6};
+function igSortItems(items){
+  const k = IG_SORTS[S.igSort];
+  if(!k) return items;
+  const v = c => { const g = igStatOf(c); return g && g[k] != null ? g[k] : -1; };
+  return items.map((c, i) => [v(c), i, c]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map(x => x[2]);
+}
+$("igSort").addEventListener("change", () => { S.igSort = $("igSort").value; LS.set(keyOf("igsort"), S.igSort); doneLimit = 100; renderList(); });
+/* 유튜브 게시글: 주소가 없는 최근 글을 3시간에 한 번 알아서 찾아봐요 (전에는 ‘완료’를 누를 때만 찾았어요) */
+async function ytAutoSync(uid){
+  const at = LS.get(keyOf("ytauto"), {}) || {}, now = Date.now(), T = v => Date.parse(v) || 0;
+  for(const ch of S.channels.filter(x => YT_AUTO_CH.includes(x.name))){
+    if(now - (at[ch.id] || 0) < 3 * 3600000) continue;
+    const cand = S.contents.filter(c => c.id && c.channelId === ch.id && !OUT[c.key] && !ytAtOf(c)
+      && now - Math.max(T(c.createdAt), T(c.updatedAt)) < 21 * 86400000).slice(0, 36);
+    if(!cand.length) continue;
+    at[ch.id] = now; LS.set(keyOf("ytauto"), at);
+    try{
+      const r = await callDb({action:"ytRecent", channelId:ch.id}, {timeoutMs:40000});
+      if(uid !== S.uid) return;
+      if(!r || !r.ok || !Array.isArray(r.posts) || !r.posts.length) continue;
+      const full = cand.filter(c => c.full !== false && !c.stale), miss = cand.filter(c => !full.includes(c));
+      const rows = full.concat(miss.length ? await igRows(miss) : []);
+      if(uid !== S.uid) return;
+      const res = ytAutoMatch(r.posts, rows, {now:Date.parse(r.at || "") || now});
+      if(res.saved.length) toast(`유튜브에 올라간 글 ${res.saved.length}개를 확인해 등록했어요`);
+    }catch(e){}
+  }
+}
+const igPostFor = ch => p => (p.ac || "") === (ch && IG_AUTO_CH.includes(ch.name) ? "" : igIdOf(ch));      /* 이 채널 계정의 글만 */
+const igHasCh = () => S.channels.some(igChOn);
+const igAccounts = () => [...new Set(S.channels.filter(ch => !IG_AUTO_CH.includes(ch.name)).map(igIdOf).filter(Boolean))].slice(0, 8);
+/* 숫자 받기. 못 받으면 false (화면에는 전에 받은 숫자가 그대로 남아요) */
+async function igStatLoad(force){
+  igStatInit();
+  if(!igHasCh()) return false;
+  if(!force && Date.now() - IGS.got < IG_EVERY) return IGS.posts.length > 0;
+  const uid = S.uid, ac = window.AbortController ? new AbortController() : null, tm = setTimeout(() => { if(ac) ac.abort(); }, 60000);
+  try{
+    const res = await fetch(IG_CLOUD, {method:"POST", body:JSON.stringify({card:1, userId:uid, token:LS.raw(TOKEN_KEY), accounts:igAccounts()}), signal:ac ? ac.signal : undefined, credentials:"omit", redirect:"follow"});
+    const r = await res.json();
+    if(uid !== S.uid || !r || !r.ok || !Array.isArray(r.posts)) return false;
+    const all = r.posts.map(p => p.concat([""]).slice(0, 8).concat([""]));                       /* 맨 뒤 칸 = 어느 계정 글인지 ("" 는 사랑추구권) */
+    Object.keys(r.others || {}).forEach(n => (r.others[n] || []).forEach(p => all.push(p.slice(0, 8).concat([n]))));
+    IGS.errs = r.errs || {};
+    igStatSet(all, r.at, Date.now());
+    LS.set(keyOf("igst"), {at:r.at, got:IGS.got, posts:all.map(p => [p[0], p[1], p[2], "", p[4], p[5], p[6], p[7], p[8]])});      /* 캡션은 빼고 숫자만 (폰 저장 공간) */
+    return true;
+  }catch(e){ return false; }
+  finally{ clearTimeout(tm); }
+}
+const igPostsForMatch = () => IGS.posts.filter(p => p[2] === "CAROUSEL_ALBUM" && p[3]).map(p => ({id:p[0], link:"https://www.instagram.com/p/" + p[0] + "/", t:p[1], mt:p[2], txt:p[3], ac:p[8] || ""}));
+function igSaveIdx(){ LS.set(keyOf("igx"), IGS.idx); }
+const igMine = c => !!c && !!c.id && !isReview(c) && igChOn(channelFor(c));
+function igIdxPut(c, row){
+  const x = pubOf(row || c).ig;
+  IGS.idx[c.id] = {s:c._srvAt || c.updatedAt || "", c:x ? igCodeOf(x.u) : ""};
+}
+/* 글 내용 받기: 많으면 한 번에 전부, 적으면 필요한 글만 (S.contents 는 건드리지 않음) */
+async function igRows(list){
+  let got = [];
+  if(list.length > 36){
+    const r = await callDb({action:"boot"}, {timeoutMs:60000});
+    if(!r || r.ok === false) throw new Error("boot");
+    got = r.contents || [];
+  }else{
+    for(let i = 0; i < list.length; i += 12){
+      const r = await callDb({action:"getMany", ids:list.slice(i, i + 12).map(c => c.id)});
+      if(!r || !r.ok) throw new Error("getMany");
+      got = got.concat(r.contents || []);
+    }
+  }
+  const want = new Set(list.map(c => c.id));
+  return got.filter(x => x && want.has(x.id)).map(x => fromServer(x, "ig_" + x.id));
+}
+function igSyncSoon(ms){ clearTimeout(IGS.timer); IGS.timer = setTimeout(igSync, ms == null ? 1500 : ms); }
+async function igSync(){
+  igStatInit();
+  if(IGS.busy || !S.uid || !S.loaded || !igHasCh() || navigator.onLine === false || document.visibilityState !== "visible") return;
+  if(booted || flushRun || pfBusy || rsBusy || (S.cur && S.cur._loading)){ igSyncSoon(3000); return; }      /* 글을 받거나 저장하는 일이 먼저 */
+  if(Date.now() - IGS.failAt < 120000) return;
+  IGS.busy = true;
+  const uid = S.uid;
+  try{
+    const fresh = Date.now() - IGS.got >= IG_EVERY || !IGS.posts.some(p => p[3]);
+    if(fresh && !(await igStatLoad(true))){ IGS.failAt = Date.now(); return; }
+    if(uid !== S.uid) return;
+    renderList();
+    if(S.cur && !pubEdit) renderPubBox();
+    /* 1) 글 ↔ 인스타 주소 표 맞추기 */
+    const mine = S.contents.filter(igMine), ids = new Set(mine.map(c => c.id)), need = [];
+    Object.keys(IGS.idx).forEach(k => { if(!ids.has(k)) delete IGS.idx[k]; });
+    mine.forEach(c => {
+      if(c.full !== false && !c.stale) igIdxPut(c);
+      else if(!IGS.idx[c.id] || IGS.idx[c.id].s !== (c._srvAt || "")) need.push(c);
+    });
+    let rows = [];
+    if(need.length){
+      rows = await igRows(need);
+      if(uid !== S.uid) return;
+      const by = new Map(rows.map(r => [r.id, r]));
+      need.forEach(c => { const r = by.get(c.id); if(r) igIdxPut(c, r); });
+    }
+    /* 2) 아직 어느 글과도 안 이어진 인스타 글이 있으면 같은 글을 찾아 등록 */
+    const used = new Set(Object.values(IGS.idx).map(x => x.c).filter(Boolean));
+    const day = Math.floor(Date.now() / 86400000);
+    const loose = igPostsForMatch().filter(p => !used.has(p.id));
+    const cand = mine.filter(c => igCan(c) && !OUT[c.key] && IGS.idx[c.id] && !IGS.idx[c.id].c);
+    const sig = cand.map(c => c.id + (c._srvAt || "")).sort().join("|");
+    let hash = 0; for(let i = 0; i < sig.length; i++) hash = (hash * 31 + sig.charCodeAt(i)) | 0;
+    const todo = loose.filter(p => IGS.tried[p.id] !== day + ":" + hash);      /* 같은 글 목록으로는 하루 한 번만 찾아봐요 */
+    if(todo.length && cand.length){
+      const have = new Map(rows.map(r => [r.id, r]));
+      cand.forEach(c => { if(c.full !== false && !c.stale) have.set(c.id, c); });
+      const miss = cand.filter(c => !have.has(c.id));
+      if(miss.length) (await igRows(miss)).forEach(r => have.set(r.id, r));
+      if(uid !== S.uid) return;
+      const res = {saved:[]};
+      S.channels.filter(igChOn).forEach(ch => {                                   /* 채널마다 자기 계정 글하고만 비교 */
+        const ac = IG_AUTO_CH.includes(ch.name) ? "" : igIdOf(ch);
+        const ps = todo.filter(p => p.ac === ac), cs = cand.filter(c => channelFor(c) === ch && !OUT[c.key]).map(c => have.get(c.id)).filter(Boolean);
+        if(ps.length && cs.length) res.saved.push(...igAutoMatch(ps, cs).saved);
+      });
+      cand.forEach(c => { const r = c.full !== false ? c : have.get(c.id); if(r) igIdxPut(c, r); });
+      IGS.tried = {}; loose.forEach(p => { IGS.tried[p.id] = day + ":" + hash; });
+      LS.set(keyOf("igtry"), IGS.tried);
+      if(res.saved.length) toast(res.saved.length === 1 ? "‘" + (res.saved[0].title || "글") + "’ 인스타에 올라간 것을 확인해 등록했어요" : `인스타에 올라간 글 ${res.saved.length}개를 확인해 등록했어요`);
+    }
+    igSaveIdx();
+    await ytAutoSync(uid);
+    renderList();
+    if(S.cur && !pubEdit) renderPubBox();
+  }catch(e){ IGS.failAt = Date.now(); }
+  finally{ IGS.busy = false; }
 }
 
 $("pubBox").addEventListener("click", e => {
@@ -8379,7 +8641,7 @@ function renderPubView(){
     b.append(vaMk("b", "", String(count(x.k)))); cats.append(b);
   });
   const rows = all.filter(x => x.cats.includes(PUBV.cat));
-  if(PUBV.cat === "noig" && rows.some(x => igCan(x.c))){ const gb = vaMk("button", "sm", "📥 인스타 주소 한꺼번에 가져오기"); gb.type = "button"; gb.dataset.igall = "1"; gb.title = "내 컴퓨터 분석툴(post_tracker)에서 인스타 글 주소를 가져와요"; list.append(gb); }
+  if(PUBV.cat === "noig" && rows.some(x => igCan(x.c))){ const gb = vaMk("button", "sm", "📥 인스타 주소 한꺼번에 가져오기"); gb.type = "button"; gb.dataset.igall = "1"; gb.title = "인스타에 올린 글에서 같은 글을 찾아 주소를 가져와요"; list.append(gb); }
   const when = x => Math.max(pubTime(x.info.yt), pubTime(x.info.ig), pubTime(x.info.tt)) || Date.parse(x.c.doneAt || x.c.createdAt || "") || 0;
   rows.sort((a, b) => when(b) - when(a));
   if(PUBV.loading) list.append(vaMk("div", "pb-note", "새로 확인하는 중…"));
@@ -8952,6 +9214,7 @@ function loadDesign(id){
   dzRev = base.review && typeof base.review === "object" ? pickReview(base.review) : null;
   updateRvUI();
   $("chName").value = ch ? (ch.name || "") : "";
+  $("chIgId").value = ch && ch.igId ? "@" + ch.igId : "";
   const c = S.cur && (S.cur.rawText || "").trim() ? S.cur : null;
   $("src").value = c ? c.rawText : SAMPLE_TEXT;
   $("splitMode").value = (c && c.splitMode) || base.splitMode || "blank";
@@ -9120,6 +9383,7 @@ $("addPresetBtn").onclick = async () => {
   if(S.channels.some(x => x.name === name)){ toast("같은 이름의 채널이 이미 있어요", "bad"); return; }
   const fresh = !dzCurId;                                   /* 디자인할 채널이 없어 기본 디자인에서 시작한 경우 */
   const s = dzSettings(name);
+  s.igId = "";
   s.coupang = emptyCp();                                    /* 새 채널은 쿠팡 아이디를 따로 정합니다 (지금 채널 것을 복사하지 않아요) */
   if(fresh && !s.wmText) s.wmText = name;
   if(!newTry || newTry.name !== name) newTry = {name, id:newChId()};     /* 응답이 늦어 다시 눌러도 같은 채널로 처리 */
