@@ -57,25 +57,28 @@ async function trusted(db, uid, token){
 
 /* ---------- 제미나이 ---------- */
 let genModel = "";
+/* 제미나이 글 모델: 되는 모델을 기억해 두고, ‘지금 바빠요(503)’면 다음 모델로 넘어가요 */
 async function gemini(env, prompt, schema){
   const key = env.GEMINI_API_KEY;
   if(!key) throw Object.assign(new Error("제미나이 키가 아직 설정되지 않았어요"), {code:"NOKEY"});
-  const models = genModel ? [genModel] : (env.GEMINI_MODEL ? [env.GEMINI_MODEL] : GEN_MODELS);
-  let last = null;
+  const base = env.GEMINI_MODEL ? [env.GEMINI_MODEL] : GEN_MODELS;
+  const models = genModel ? [genModel].concat(base.filter(m => m !== genModel)) : base;
+  let last = null, busy = 0;
   for(const m of models){
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
       method:"POST", headers:{"content-type":"application/json", "x-goog-api-key":key},
       body:JSON.stringify({contents:[{role:"user", parts:[{text:prompt}]}],
         generationConfig:{temperature:0.2, responseMimeType:"application/json", responseSchema:schema}})
     });
-    if((r.status === 404 || r.status === 400) && !genModel && models.length > 1){ last = new Error("제미나이 모델 " + m + " " + r.status + " " + (await r.text()).slice(0, 200)); continue; }
-    if(r.status === 429) throw Object.assign(new Error("제미나이 무료 한도에 잠깐 걸렸어요"), {code:"WAIT"});
+    if(r.status === 404 || r.status === 400){ last = new Error("제미나이 모델 " + m + " " + r.status + " " + (await r.text()).slice(0, 200)); continue; }
+    if(r.status === 429 || r.status >= 500){ busy++; last = new Error("제미나이 " + m + " " + r.status); continue; }
     if(!r.ok) throw new Error("제미나이 오류 " + r.status + " " + (await r.text()).slice(0, 200));
     genModel = m;
     const d = await r.json();
     const t = (((d.candidates || [])[0] || {}).content || {}).parts || [];
     return JSON.parse(t.map(x => x.text || "").join("") || "[]");
   }
+  if(busy) throw Object.assign(new Error("제미나이가 지금 바쁘거나 무료 한도에 잠깐 걸렸어요. 잠시 뒤 다시 해 주세요"), {code:"WAIT"});
   throw last || new Error("제미나이 모델을 찾지 못했어요");
 }
 async function embed(env, texts){
