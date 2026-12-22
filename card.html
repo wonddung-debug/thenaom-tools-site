@@ -5721,11 +5721,35 @@ function getEndpoint(){
   }
   return ep;
 }
+/* ⚡ 빠른 창구 (12/22, 클라우드플레어): 목록·글 열기는 빠른 복사본에서 바로 받고, 저장은 창구가 구글 원본에 해요.
+   창구가 안 되면 5분 동안은 예전처럼 구글에 직접 — 사용하는 데는 차이가 없어요. */
+const FAST_API = /(^|\.)thenaom\.com$|^localhost$|^127\.0\.0\.1$/.test(location.hostname) ? "/cardapi" : "";
+const FAST_ACTIONS = ["boot", "getMany", "update", "create", "delete"];
+let fastOffAt = 0;
+async function fastCall(body, opt){
+  if(!FAST_API || !FAST_ACTIONS.includes(body.action) || (body.action === "boot" && !body.lite) || Date.now() - fastOffAt < 300000) return null;
+  const text = JSON.stringify(body), ctrl = window.AbortController ? new AbortController() : null;
+  const timer = setTimeout(() => { if(ctrl) ctrl.abort(); }, opt.timeoutMs || 45000);
+  try{
+    const res = await fetch(FAST_API, {method:"POST", headers:{"content-type":"text/plain"}, body:text, keepalive:!!opt.keepalive && text.length < 20000, signal:ctrl ? ctrl.signal : undefined, credentials:"omit"});
+    if(!res.ok) throw new Error("fast " + res.status);
+    const d = await res.json();
+    if(!d || d.type !== "CARD_DB_RESPONSE") throw new Error("fast");
+    return d.result || {};
+  }catch(e){
+    if(navigator.onLine === false) throw new Error("인터넷 연결이 끊겼습니다.");
+    if(opt.keepalive) throw e;
+    fastOffAt = Date.now();
+    return null;
+  }finally{ clearTimeout(timer); }
+}
 async function callDb(payload, opt){
   opt = opt || {};
   const endpoint = getEndpoint();
   if(!endpoint) throw new Error("웹 앱 주소가 없습니다.");
   const body = Object.assign({}, payload, {userId:S.uid, token:LS.raw(TOKEN_KEY), requestId:"r" + Date.now().toString(36) + Math.random().toString(36).slice(2)});
+  const quick = await fastCall(body, opt);
+  if(quick) return authGuard(quick);
   /* 통신이 한 번 순간적으로 끊겼다고 화면을 닫을 때까지 ‘느린 방식(iframe)’에 갇히지 않게, 30초 뒤에는 빠른 방식을 다시 시도합니다 */
   if(useIframe && Date.now() - iframeAt > 30000) useIframe = false;
   const limit = opt.timeoutMs || 45000;
@@ -6083,19 +6107,25 @@ function removeLocal(c, msg){
 }
 
 /* ---------- 서버에서 목록 받아오기 (처음 + 다른 앱에서 돌아왔을 때) ---------- */
+let srvSeen = "", bootFresh = false;          /* srvSeen = 이 기기가 마지막으로 받은 목록의 서버 시각 (이보다 새 복사본만 받아요) */
 function boot(silent){
   if(!S.uid) return Promise.resolve();
   if(booted) return booted;
+  let again = false;
   booted = (async ()=>{
     const uidAtStart = S.uid;
     try{
       /* 저장 중인 글은 최대 4초만 기다립니다 (예전에는 15초). 아직 못 보낸 수정은 목록을 합칠 때 폰 쪽 값이 이기도록 되어 있어서, 오래 기다릴 필요가 없어요 */
       await Promise.race([flush(), new Promise(r => setTimeout(r, 4000))]).catch(()=>{});
       const t0 = Date.now();
-      const r = await callDbRead({action:"boot", chVer:S.chVer, lite:1});      /* lite: 목록만 가볍게 (글 내용은 열 때 받아 옴) */
+      if(!srvSeen) srvSeen = LS.raw(keyOf("srv"));
+      const wantFresh = bootFresh; bootFresh = false;
+      const r = await callDbRead({action:"boot", chVer:S.chVer, lite:1, known:srvSeen, fresh:wantFresh ? 1 : 0});      /* lite: 목록만 가볍게 (글 내용은 열 때 받아 옴) */
       if(uidAtStart !== S.uid) return;
       if(!r || !r.ok) throw new Error((r && r.error) || "목록을 불러오지 못했습니다.");
       lastBootAt = Date.now();
+      again = !!r.cached;                                   /* 빠른 복사본을 받았으면 바로 이어서 구글 원본과도 맞춰 봐요 */
+      if(r.serverTime){ srvSeen = String(r.serverTime); LS.setRaw(keyOf("srv"), srvSeen); }
       S.isAdmin = !!r.isAdmin;
       const chChanged = Array.isArray(r.channels);
       if(chChanged) S.channels = r.channels;
@@ -6136,6 +6166,7 @@ function boot(silent){
       if(pendingAddrId){ pendingAddrId = ""; syncAddr(); }
     }finally{
       booted = null;
+      if(again && S.uid === uidAtStart){ bootFresh = true; setTimeout(() => boot(true), 30); }
     }
   })();
   return booted;
@@ -6233,12 +6264,14 @@ function absorbSaved(c, sc){
 }
 /* 글 ID 여러 개(최대 12)의 내용을 한 번에 받습니다. 돌려주는 값: {ok, gone:[없어졌거나 권한 없는 ID], msg}
    background=true(미리 받아 두기)는 급하지 않아서 ‘늦으면 한 번 더 요청’을 하지 않습니다 */
-async function loadFull(ids, background){
+async function loadFull(ids, background, quick){
   const want = (ids || []).filter(Boolean).slice(0, 12);
   const res = {ok:false, gone:[], msg:""};
   if(!want.length){ res.ok = true; return res; }
   try{
-    const r = await (background ? callDb : callDbRead)({action:"getMany", ids:want});
+    const req = {action:"getMany", ids:want};
+    if(quick){ req.vers = {}; S.contents.concat(S.cur ? [S.cur] : []).forEach(x => { if(x.id && want.includes(x.id) && x._srvAt) req.vers[x.id] = x._srvAt; }); }
+    const r = await (background ? callDb : callDbRead)(req);
     if(!r || !r.ok) throw new Error((r && r.error) || "글 내용을 불러오지 못했습니다.");
     const byId = new Map();
     S.contents.forEach(x => { if(x.id) byId.set(x.id, x); });
@@ -6279,7 +6312,7 @@ async function startLoad(c, opt){
   setCLoading("글을 불러오는 중…", false);
   let r;
   const slowT = setTimeout(() => { if(S.cur === c && c._loading) setCLoading("서버가 평소보다 느려요. 계속 불러오는 중…", false); }, 8000);
-  try{ r = await loadFull([c.id]); }finally{ clearTimeout(slowT); c._loading = false; }
+  try{ r = await loadFull([c.id], false, true); }finally{ clearTimeout(slowT); c._loading = false; }
   if(S.cur !== c) return;
   if(r.ok && r.gone.includes(c.id)){ setCLoading(""); removeLocal(c, "이 글을 찾을 수 없어요 (삭제됐거나 채널 권한이 바뀜)"); return; }
   if(!r.ok || c.full === false){ setCLoading("글을 불러오지 못했어요" + (r.msg ? ": " + r.msg : ""), true); return; }
@@ -6355,7 +6388,7 @@ async function prefetchTop(){
   if(!want.length) return;
   pfBusy = true;
   want.forEach(c => { c._pf = now; });
-  try{ await loadFull(want.map(c => c.id), true); }catch(e){}
+  try{ await loadFull(want.map(c => c.id), true, true); }catch(e){}
   pfBusy = false;
   writeCacheSoon();
 }
