@@ -3,10 +3,15 @@
    - 목록 · 글 열기: 복사본이 있으면 바로 주고, 없으면 구글에서 받아 주면서 복사해 둬요.
    - 저장 · 새 글 · 삭제: 언제나 구글에 먼저 하고, 구글이 됐다고 한 것만 복사본에 반영해요.
    - 로그인은 구글이 확인해 준 것만 한 시간 동안 믿어요. 여기에는 비밀 열쇠가 없어요.
+     한 시간 넘게 쉬었다가 처음 열 때(12/23): 전에 확인받은 기기면 30초만 먼저 열어 주고, 그 사이 구글 확인이 다시 되면 이어서 믿어요.
+     확인이 안 되면 30초 뒤부터는 다시 구글이 확인해 줄 때까지 닫혀요.
+   - 새 글을 만들면 복사본 목록도 바로 맞춰 둬요 (다른 기기에서 열자마자 새 글이 보이게, 12/23).
    - 이 창구가 안 되면 card 화면이 알아서 구글에 직접 물어봐요. */
 const GS = "https://script.google.com/macros/s/AKfycbwQtPzfIsBXg35L73JXeZtmOBG8BIEr4p8eY3YNBIPpMm4InReoFifpLu3-i8mHECreFg/exec";
 const ACTIONS = ["boot", "getMany", "update", "create", "delete"];
 const TOK_MS = 3600000;
+const REST_MS = 30 * 86400000;      /* 마지막 확인 뒤 이만큼(30일) 안에 다시 온 기기만 먼저 열어 줘요 */
+const OPEN_MS = 30000;              /* 먼저 열어 주는 시간 */
 const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS tok(h TEXT PRIMARY KEY, uid TEXT, exp INTEGER)",
   "CREATE TABLE IF NOT EXISTS meta(uid TEXT PRIMARY KEY, srv TEXT, ver TEXT, x TEXT, warm INTEGER DEFAULT 0)",
@@ -38,11 +43,23 @@ async function quiet(db, fn){
     if(/no such table/i.test(String(e && e.message))){ try{ await db.batch(SCHEMA.map(s => db.prepare(s))); await fn(); }catch(e2){} }
   }
 }
-/* 로그인 확인과 내용 읽기를 한 번에 물어봐요 (저장소까지 여러 번 오가지 않게). 확인이 안 되면 null */
+/* 로그인 확인과 내용 읽기를 한 번에 물어봐요 (저장소까지 여러 번 오가지 않게). 확인이 안 되면 null
+   exp 칸: 0보다 크면 ‘이 시각까지 믿음’, 0보다 작으면 ‘쉬다 온 기기에 이 시각까지만 먼저 열어 줌’(한 번 쓰면 구글이 다시 확인해 줄 때까지 끝) */
 async function readTrusted(db, h, uid, qs){
+  const now = Date.now();
   const r = await db.batch([db.prepare("SELECT uid, exp FROM tok WHERE h=?1").bind(h)].concat(qs));
   const t = r[0].results[0];
-  return t && t.uid === uid && t.exp > Date.now() ? r.slice(1).map(x => x.results || []) : null;
+  if(!t || t.uid !== uid) return null;
+  let ok = t.exp > now || -t.exp > now;
+  if(!ok && t.exp > now - REST_MS){
+    /* 한 시간 넘게 쉬다 온 기기: 표시를 ‘먼저 열어 줌’으로 바꾸고(같이 온 다른 요청과 겹쳐도 한 번만), 바뀐 표시를 다시 읽어 확인해요 */
+    const g = await db.batch([
+      db.prepare("UPDATE tok SET exp=?2 WHERE h=?1 AND exp=?3").bind(h, -(now + OPEN_MS), t.exp),
+      db.prepare("SELECT exp FROM tok WHERE h=?1").bind(h)]);
+    const e = g[1].results[0], n2 = Date.now();
+    ok = !!e && (e.exp > n2 || -e.exp > n2);
+  }
+  return ok ? r.slice(1).map(x => x.results || []) : null;
 }
 /* 구글이 준 목록을 복사본에 맞춰 넣기 (바뀐 줄만 적어요) */
 async function keepList(db, uid, r){
@@ -73,6 +90,12 @@ async function warm(db, p, uid){
   if(!ids.length) return;
   const r = await google({action:"getMany", ids, userId:p.userId, token:p.token, requestId:"w" + now});
   if(r.result.ok) await keepFull(db, r.result.contents);
+}
+/* 새 글을 만든 뒤: 구글에서 목록을 한 번 받아 복사본 목록을 맞춰 둬요 (다른 기기가 열자마자 새 글이 보이게) */
+async function relist(db, p, uid){
+  const m = await db.prepare("SELECT ver FROM meta WHERE uid=?1").bind(uid).first();
+  const g = await google({action:"boot", lite:1, chVer:String((m && m.ver) || ""), userId:p.userId, token:p.token, requestId:"n" + Date.now()});
+  if(g.result.ok) await keepList(db, uid, g.result);
 }
 export async function onRequestPost(ctx){
   const {request, env} = ctx, db = env.DB;
@@ -136,6 +159,7 @@ export async function onRequestPost(ctx){
         });
         if(st.length) await db.batch(st);
       }
+      if(action === "create" && c.id) await relist(db, p, uid);
     }
   }));
   return new Response(g.text, {headers:HEAD});
