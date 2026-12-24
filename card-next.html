@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>콘텐츠 작업실</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+  body{margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; background:#F3F4F6; color:#15171C; font:15px/1.6 "Noto Sans KR",system-ui,sans-serif; text-align:center}
+  a{color:#2452E0; font-weight:700}
+</style>
+</head>
+<body>
+<div><p>콘텐츠 작업실이 새 주소로 이사했어요. 잠시만요…</p><p><a id="go" href="https://card.thenaom.com/">바로 가기</a></p></div>
+<script>
+/* 12/24 이사: card.thenaom.com (서울 서버)
+   이 기기에 있던 로그인 표시와 아직 못 보낸 글을 새 주소로 넘겨주고, 보던 글 그대로(#g=글번호) 새 주소로 보내요. */
+(function(){
+  var NEW = "https://card.thenaom.com", to = NEW + "/" + location.hash, gone = false;
+  document.getElementById("go").href = to;
+  function go(){ if(gone) return; gone = true; location.replace(to); }
+  var items = {}, n = 0;
+  try{
+    if(true){
+      for(var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i);
+        if(/^(card_(user_id|token)_v1|card_view_mode|cw_)/.test(k)){ items[k] = localStorage.getItem(k); n++; }
+      }
+    }
+  }catch(e){}
+  if(!n){ go(); return; }
+  window.addEventListener("message", function(e){
+    if(e.origin !== NEW || !e.data) return;
+    if(e.data.type === "card-hop-ready") e.source.postMessage({type:"card-hop", items:items}, NEW);
+    else if(e.data.type === "card-hop-ok"){ go(); }
+  });
+  var f = document.createElement("iframe");
+  f.src = NEW + "/hop.html"; f.style.cssText = "position:absolute;width:1px;height:1px;border:0;opacity:0"; f.title = "자리 옮기기";
+  document.body.appendChild(f);
+  setTimeout(go, 6000);
+})();
+</script>
+</body>
+</html>
