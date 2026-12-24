@@ -20,6 +20,8 @@ button{cursor:pointer}
 .who{margin-left:auto;border:0;background:none;color:var(--muted);font-size:.82rem;padding:8px 0}
 .chips{display:flex;gap:6px;overflow-x:auto;margin:8px -12px 0;padding:0 12px 2px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
+.chips.wrap{flex-wrap:wrap;overflow:visible}
+.chip.zero:not(.on){color:#9ca3af}
 .chip{flex:none;border:1px solid #d1d5db;background:#fff;color:#374151;border-radius:999px;padding:7px 13px;font-size:.88rem;font-weight:600}
 .chip.on{background:var(--text);border-color:var(--text);color:#fff}
 .chip i{font-style:normal;font-weight:400;opacity:.65;margin-left:4px}
@@ -100,17 +102,24 @@ function loginForm(msg){
 }
 async function loadDone(){if(doneItems)return;try{const d=await fetch(URLQ('done=1'),{cache:'no-store'}).then((r)=>r.json());doneItems=d.items||[];}catch(e){doneItems=[];}}
 
+// 채널 줄은 늘 보여요(12/24) — 이 아이디가 볼 수 있는 채널 = 창구가 준 채널 + 올릴 것 · 올린 것에 나온 채널 + 지난번에 본 채널
+const CKEY=()=>'up_chs:'+(ME?ME.u:'');
+function chans(count){
+  const give=data&&data.me&&Array.isArray(data.me.chs)?data.me.chs.filter(Boolean):null;
+  const all=new Set([...count.keys(),...(give||LS(CKEY(),[])),...((data&&data.items)||[]).map((x)=>x.ch),...(doneItems||[]).map((x)=>x.ch)].filter(Boolean));
+  SV(CKEY(),[...all]);return [...all].sort((a,b)=>(count.has(b)?1:0)-(count.has(a)?1:0)||a.localeCompare(b,'ko'));
+}
 function drawTop(){
   const all=pool();const count=(f)=>{const m=new Map();for(const it of all){const k=f(it);if(k)m.set(k,(m.get(k)||0)+1);}return m;};
-  const cs=count((x)=>x.ch),ks=count(kindOf);
-  selCh=selCh.filter((c)=>cs.has(c));selK=selK.filter((k)=>ks.has(k)); // 없는 채널 · 종류를 고른 채로 빈 화면이 되지 않게
-  const chip=(on,attr,name,n)=>`<button class="chip${on?' on':''}" ${attr} aria-pressed="${on}">${esc(name)}${n?`<i>${n}</i>`:''}</button>`;
-  const x=document.querySelector('.chips');const keep=x?x.scrollLeft:0;
+  const cs=count((x)=>x.ch),ks=count(kindOf),CL=chans(cs);
+  selCh=selCh.filter((c)=>CL.includes(c));selK=selK.filter((k)=>ks.has(k));
+  const chip=(on,attr,name,n)=>`<button class="chip${on?' on':''}${n===0?' zero':''}" ${attr} aria-pressed="${on}">${esc(name)}${n?`<i>${n}</i>`:''}</button>`;
+  const x=document.querySelector('.chips:not(.wrap)');const keep=x?x.scrollLeft:0;
   $('top').innerHTML=`<div class="tabs"><button class="tab${tab==='todo'?' on':''}" data-t="todo">올릴 것 ${data?data.items.length:''}</button><button class="tab${tab==='done'?' on':''}" data-t="done">올린 것</button>${data&&data.me&&data.me.need?`<button class="who" id="out">${esc(data.me.id)} · 나가기</button>`:''}</div>
-    ${cs.size>1?`<div class="chips">${chip(!selCh.length,'data-c=""','전체','')}${[...cs].map(([c,n])=>chip(selCh.includes(c),`data-c="${esc(c)}"`,c,n)).join('')}</div>`:''}
+    ${CL.length?`<div class="chips wrap">${chip(!selCh.length,'data-c=""','모든 채널','')}${CL.map((c)=>chip(selCh.includes(c),`data-c="${esc(c)}"`,c,cs.get(c)||0)).join('')}</div>`:''}
     ${ks.size>1?`<div class="chips">${chip(!selK.length,'data-k=""','모든 종류','')}${KINDS.filter(([k])=>ks.has(k)).map(([k,t])=>chip(selK.includes(k),`data-k="${k}"`,t,ks.get(k))).join('')}</div>`:''}
     ${tab==='done'?`<input class="find" id="find" type="search" placeholder="제목 · 번호로 찾기" value="${esc(q)}">`:''}`;
-  const c1=document.querySelector('.chips');if(c1)c1.scrollLeft=keep;
+  const c1=document.querySelector('.chips:not(.wrap)');if(c1)c1.scrollLeft=keep;
   document.querySelectorAll('[data-t]').forEach((b)=>b.onclick=async()=>{if(tab===b.dataset.t)return;tab=b.dataset.t;q='';if(tab==='done'&&!doneItems){draw();await loadDone();}draw();window.scrollTo(0,0);});
   const pick=(sel,v)=>!v?[]:sel.includes(v)?sel.filter((y)=>y!==v):[...sel,v];
   document.querySelectorAll('[data-c]').forEach((b)=>b.onclick=()=>{selCh=pick(selCh,b.dataset.c);SV('up_ch2',selCh);draw();});
@@ -133,7 +142,7 @@ function drawList(){
   const cur=open===''?'':its.some((x)=>x.id===open)?open:tab==='todo'&&its[0]?its[0].id:'';
   $('list').innerHTML=its.map((it)=>{const k=kindOf(it),on=it.id===cur;
     return `<div class="it${on?' on':''}"><button class="hd" data-o="${esc(it.id)}" aria-expanded="${on}"><span class="tx"><span class="mt">${esc([it.ch,codeOf(it)].filter(Boolean).join(' '))}${k?` · <span class="kd ${k}">${kindName(k)}</span>`:''}${dayOf(it)?` · ${dayOf(it)}`:''}</span><span class="tt">${esc(titleOf(it))}</span></span><span class="ar" aria-hidden="true">▼</span></button>${on?body(it):''}</div>`;}).join('')
-    ||`<div class="empty">${tab==='done'&&!doneItems?'불러오는 중…':pool().length?'고른 것에 맞는 영상이 없어요':tab==='done'?'아직 올린 것이 없어요':'지금 올릴 것이 없어요'}</div>`;
+    ||`<div class="empty">${tab==='done'&&!doneItems?'불러오는 중…':selCh.length===1&&!q&&!pool().some((x)=>x.ch===selCh[0])?esc(selCh[0])+(tab==='done'?' — 아직 올린 것이 없어요':' — 지금 올릴 것이 없어요'):pool().length?'고른 것에 맞는 영상이 없어요':tab==='done'?'아직 올린 것이 없어요':'지금 올릴 것이 없어요'}</div>`;
   document.querySelectorAll('[data-o]').forEach((b)=>b.onclick=()=>{const id=b.dataset.o;open=id===cur?'':id;SV('up_open',open);const y=b.getBoundingClientRect().top;drawList();
     const nb=[...document.querySelectorAll('[data-o]')].find((x)=>x.dataset.o===id);if(nb)window.scrollBy(0,nb.getBoundingClientRect().top-y);}); // 누른 줄이 제자리에 있게
   document.querySelectorAll('[data-i]').forEach((b)=>b.onclick=()=>copy(texts[+b.dataset.i],b));
@@ -187,7 +196,8 @@ function setData(d,fresh){
   try{const r=await fetch(URLQ(''),{cache:'no-store'});const d=await r.json();
     if(r.status===401||d.error==='login'){try{localStorage.removeItem(DKEY());}catch(e){}$('note').hidden=false;loginForm(ME?'아이디나 비밀번호가 달라요':'');return;}
     if(!d||!Array.isArray(d.items))throw new Error('bad');
-    SV(DKEY(),d);const y=window.scrollY;setData(d,true);window.scrollTo(0,y);}
+    SV(DKEY(),d);const y=window.scrollY;{const has=new Set(d.items.map((x)=>x.ch));selCh=selCh.filter((c)=>has.has(c));} // 지난번에 고른 채널에 올릴 것이 없으면 전부 보여요
+    setData(d,true);window.scrollTo(0,y);loadDone().then(()=>{if(tab==='todo')drawTop();});}
   catch(e){$('note').hidden=false;$('note').textContent=old?'새 목록을 못 불러왔어요 — 지난번 목록이에요':'목록을 못 불러왔어요 — 새로고침해 주세요';}
 })();
 </script>
