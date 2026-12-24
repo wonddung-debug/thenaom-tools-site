@@ -1,177 +1,39 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" style="--bg:#ff4a1c;--ui:#0b0b0b">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>나옴 | AI 콘텐츠 회사</title>
 <meta name="description" content="이야기를 넣으면, 나옴. 글과 카드뉴스, 영상, 유튜브 채널, 제작 프로그램까지 AI로 콘텐츠를 만드는 회사입니다.">
 <link rel="canonical" href="https://www.thenaom.com/">
+<meta name="theme-color" content="#ff4a1c">
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/icon-48.png" sizes="48x48" type="image/png">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
-<meta name="theme-color" content="#000000">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:site_name" content="나옴">
 <meta property="og:title" content="나옴 | AI 콘텐츠 회사">
 <meta property="og:description" content="이야기를 넣으면, 나옴. 글과 카드뉴스, 영상, 유튜브 채널, 제작 프로그램까지 AI로 콘텐츠를 만드는 회사입니다.">
 <meta property="og:url" content="https://www.thenaom.com/">
-<meta property="og:image" content="https://www.thenaom.com/assets/share.png">
+<meta property="og:image" content="https://www.thenaom.com/assets/share.png?v=1224b">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-N2BBPNCC');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;700;800;900&amp;display=swap">
-<style>
-body{margin:0;background:#000}
-a{color:#fff}a:hover{color:#F2B84B}
-a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #F2B84B;outline-offset:4px}
-input::placeholder{color:#5d5d5d}
-.sc{animation:cut 12.5s steps(1) infinite}
-@keyframes cut{0%{opacity:1}20%{opacity:0}100%{opacity:0}}
-.fr{animation:out 1.1s cubic-bezier(.16,.8,.2,1) both}
-@keyframes out{from{transform:translate(var(--dx),var(--dy)) rotate(0deg) scale(.12);opacity:0}}
-.head{animation:play 16s linear infinite}
-@keyframes play{from{left:0%}to{left:100%}}
-@media(max-width:760px){.menu,.more{display:none!important}.clip{padding:0 8px!important;font-size:14px;line-height:1.25}.band{grid-template-columns:minmax(0,1fr)!important}.track{grid-template-columns:minmax(0,1fr)!important;gap:8px!important}}
-@media(prefers-reduced-motion:reduce){.sc,.fr,.head{animation:none}}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-i{flex:1;min-width:2px;background:#7FD0CC}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-</style>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"나옴","alternateName":"Naom Inc.","url":"https://www.thenaom.com/","logo":"https://www.thenaom.com/assets/icon-180.png","email":"thenaom@naver.com"}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&amp;family=IBM+Plex+Sans+KR:wght@400;500;700&amp;display=swap">
+<link rel="stylesheet" href="/assets/naom.css?v=1224b">
+<script type="application/json" id="pages">[{"id": "home", "path": "/", "name": "처음", "title": "나옴 | AI 콘텐츠 회사", "html": "<h1 class=\"vh\">이야기를 넣으면 나옴<\/h1><p class=\"say\">나옴은 AI로 콘텐츠를 만드는 회사입니다<\/p><div id=\"came\" class=\"came\" role=\"status\" hidden><span><\/span><a href=\"/contact\" data-go=\"contact\">이걸로 진짜 만들기<\/a><\/div><form id=\"put\"><label class=\"vh\" for=\"line\">카드에 넣을 한 줄<\/label><input id=\"line\" maxlength=\"40\" autocomplete=\"off\" enterkeyhint=\"go\" placeholder=\"아무 이야기나 한 줄 넣어 보세요\"><button>넣기<\/button><\/form>"}, {"id": "story", "path": "/story", "name": "이야기", "title": "글과 카드뉴스 | 나옴", "html": "<h1><span class=\"ln\">속마음을 넣으면<\/span><span class=\"ln\">이야기가 나옴<\/span><\/h1><p class=\"t\">글과 카드뉴스를 씁니다. 한 장 넘기면 다음 장이 궁금해지고, 끝까지 읽으면 한마디 하고 싶어집니다.<\/p>"}, {"id": "video", "path": "/video", "name": "영상", "title": "AI 영상 제작 | 나옴", "html": "<h1><span class=\"ln\">사연 한 줄을 넣으면<\/span><span class=\"ln\">드라마가 나옴<\/span><\/h1><p class=\"t\">대본을 쓰고, 장면을 그리고, 목소리를 입힙니다. 촬영장도 배우도 없이, 카메라를 켜기도 전에 첫 장면이 완성됩니다.<\/p>"}, {"id": "channel", "path": "/channel", "name": "채널", "title": "채널 기획과 운영 | 나옴", "html": "<h1><span class=\"ln\">아이디어를 넣으면<\/span><span class=\"ln\">채널이 나옴<\/span><\/h1><p class=\"t\">이름을 짓고, 색깔을 정하고, 매일 볼 거리를 채웁니다. 유튜브 채널 8개를 굴리지만 똑같이 생긴 건 하나도 없습니다.<\/p>"}, {"id": "program", "path": "/program", "name": "프로그램", "title": "제작 프로그램 개발 | 나옴", "html": "<h1><span class=\"ln\">귀찮은 일을 넣으면<\/span><span class=\"ln\">프로그램이 나옴<\/span><\/h1><p class=\"t\">영상 작업실도, 카드뉴스 도구도, 채널 관리 화면도 직접 만들어 씁니다. 세상에 없으면 우리가 만듭니다.<\/p>"}, {"id": "record", "path": "/record", "name": "기록", "title": "기록 | 나옴", "html": "<h1><span class=\"ln\">유튜브 게시글 조회수<\/span><span class=\"ln\">거의 매일 100만<\/span><\/h1><p class=\"t\">인스타그램은 한 달 300만. 지금 굴리는 유튜브 채널은 8개, 세상에 내놓은 이야기는 170편이 넘습니다. 2026년 12월, 자체 집계입니다.<\/p>"}, {"id": "contact", "path": "/contact", "name": "문의", "title": "제작 문의 | 나옴", "html": "<h1><span class=\"ln\">이제 당신 이야기가<\/span><span class=\"ln\">나올 차례<\/span><\/h1><form id=\"ask\" data-mail=\"owj@thenaom.com\"><label class=\"vh\" for=\"idea\">만들고 싶은 이야기<\/label><input id=\"idea\" maxlength=\"200\" autocomplete=\"off\" placeholder=\"만들고 싶은 이야기를 한 줄로\"><button>메일로 보내기<\/button><\/form><p class=\"t\">바로 메일을 쓰셔도 됩니다. <a href=\"mailto:owj@thenaom.com\">owj@thenaom.com<\/a><\/p>"}]</script>
+<script src="/assets/naom.js?v=1224b" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"나옴","alternateName":"Naom Inc.","url":"https://www.thenaom.com/","logo":"https://www.thenaom.com/assets/icon-180.png","email":"owj@thenaom.com"}</script>
 </head>
 <body>
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-N2BBPNCC" height="0" width="0" style="display:none;visibility:hidden" title="gtm"></iframe></noscript>
-<div style="background: #000; color: #fff; font-family: 'Gothic A1', 'Apple SD Gothic Neo', sans-serif; word-break: keep-all; overflow: hidden">
-
-<svg width="0" height="0" style="position: absolute" aria-hidden="true">
-<symbol id="s-rain" viewBox="0 0 320 180"><rect width="320" height="180" fill="#0E3B43"></rect><path d="M232 34 L160 180 L304 180 Z" fill="#F2B84B" opacity=".9"></path><path d="M20 0 L0 60 M60 0 L30 90 M110 0 L70 120 M150 20 L112 134 M190 0 L166 72 M40 90 L18 156 M96 110 L78 164 M300 0 L286 42 M130 0 L118 36" stroke="#6FA7A6" stroke-width="1.6"></path><rect x="229" y="30" width="6" height="150" fill="#06181B"></rect><rect x="214" y="26" width="36" height="8" rx="4" fill="#06181B"></rect><circle cx="196" cy="97" r="11" fill="#06181B"></circle><path d="M178 180 V132 C178 116 186 110 196 110 C206 110 214 116 214 132 V180 Z" fill="#06181B"></path><circle cx="270" cy="102" r="10.5" fill="#06181B"></circle><path d="M254 180 V136 C254 121 261 115 270 115 C279 115 286 121 286 136 V180 Z" fill="#06181B"></path><path d="M160 92 C164 70 182 60 196 60 C210 60 228 70 232 92 Z" fill="#D81F5C"></path><rect x="194.500" y="60" width="3" height="60" fill="#06181B"></rect></symbol>
-<symbol id="s-rain2" viewBox="0 0 320 180"><rect width="320" height="180" fill="#0E3B43"></rect><path d="M232 34 L160 180 L304 180 Z" fill="#F2B84B" opacity=".9"></path><path d="M168 0 L140 84 M146 96 L126 156 M200 0 L184 48 M300 0 L286 42 M314 60 L300 102" stroke="#6FA7A6" stroke-width="1.6"></path><rect x="229" y="30" width="6" height="150" fill="#06181B"></rect><rect x="214" y="26" width="36" height="8" rx="4" fill="#06181B"></rect><circle cx="196" cy="97" r="11" fill="#06181B"></circle><path d="M178 180 V132 C178 116 186 110 196 110 C206 110 214 116 214 132 V180 Z" fill="#06181B"></path><circle cx="270" cy="102" r="10.5" fill="#06181B"></circle><path d="M254 180 V136 C254 121 261 115 270 115 C279 115 286 121 286 136 V180 Z" fill="#06181B"></path><path d="M160 92 C164 70 182 60 196 60 C210 60 228 70 232 92 Z" fill="#D81F5C"></path><rect x="194.500" y="60" width="3" height="60" fill="#06181B"></rect></symbol>
-<symbol id="s-phone" viewBox="0 0 320 180"><rect width="320" height="180" fill="#D81F5C"></rect><circle cx="214" cy="104" r="96" fill="#F0588A"></circle><g transform="rotate(8 214 100)"><rect x="166" y="14" width="96" height="190" rx="14" fill="#1A0510"></rect><rect x="173" y="24" width="82" height="170" rx="7" fill="#fff"></rect><rect x="181" y="38" width="46" height="16" rx="8" fill="#FFC7D9"></rect><rect x="181" y="60" width="58" height="16" rx="8" fill="#FFC7D9"></rect><rect x="203" y="86" width="44" height="16" rx="8" fill="#D81F5C"></rect><rect x="181" y="112" width="36" height="16" rx="8" fill="#FFC7D9"></rect><rect x="191" y="138" width="56" height="16" rx="8" fill="#D81F5C"></rect></g><path d="M112 42 h42 a12 12 0 0 1 12 12 v16 a12 12 0 0 1 -12 12 h-10 l-12 13 v-13 h-20 a12 12 0 0 1 -12 -12 v-16 a12 12 0 0 1 12 -12 z" fill="#fff"></path><circle cx="120" cy="62" r="4" fill="#1A0510"></circle><circle cx="133" cy="62" r="4" fill="#1A0510"></circle><circle cx="146" cy="62" r="4" fill="#1A0510"></circle></symbol>
-<symbol id="s-two" viewBox="0 0 320 180"><rect width="320" height="180" fill="#4A22C4"></rect><circle cx="214" cy="100" r="76" fill="#FF7A59"></circle><path d="M128 180 C130 158 146 150 158 146 L160 132 C146 128 138 112 142 92 C146 70 164 62 180 68 C190 72 194 82 193 92 L200 104 L193 107 L193 118 C193 126 186 128 178 127 L178 146 C190 150 200 160 202 180 Z" fill="#150640"></path><path d="M318 180 C316 158 300 150 288 146 L286 132 C300 128 310 112 306 88 C302 66 284 60 268 66 C258 70 253 82 254 92 L246 104 L253 107 L253 118 C253 126 260 128 268 127 L268 146 C256 150 238 160 236 180 Z" fill="#150640"></path><path d="M300 74 C318 92 314 130 304 150 L286 138 Z" fill="#150640"></path></symbol>
-<symbol id="s-eye" viewBox="0 0 320 180"><rect width="320" height="180" fill="#F28C1B"></rect><path d="M34 100 C88 28 232 28 286 100 C232 160 88 160 34 100 Z" fill="#fff"></path><circle cx="160" cy="94" r="45" fill="#4A22C4"></circle><circle cx="160" cy="94" r="23" fill="#150640"></circle><circle cx="178" cy="76" r="10" fill="#fff"></circle><path d="M34 100 C88 28 232 28 286 100" stroke="#3A0D02" stroke-width="11" fill="none" stroke-linecap="round"></path><path d="M74 58 L54 34 M112 40 L100 12 M160 33 V4 M208 40 L220 12 M246 58 L266 34" stroke="#3A0D02" stroke-width="9" stroke-linecap="round"></path></symbol>
-<symbol id="s-city" viewBox="0 0 320 180"><rect width="320" height="180" fill="#1B2F8F"></rect><circle cx="66" cy="46" r="22" fill="#F8E08E"></circle><path d="M0 180 V96 H54 V72 H112 V180 Z" fill="#0B1546"></path><path d="M112 180 V30 H214 V180 Z" fill="#101D5C"></path><path d="M214 180 V84 H270 V108 H320 V180 Z" fill="#0B1546"></path><g fill="#2A41AE"><rect x="126" y="44" width="16" height="18"></rect><rect x="154" y="44" width="16" height="18"></rect><rect x="182" y="44" width="16" height="18"></rect><rect x="126" y="76" width="16" height="18"></rect><rect x="182" y="76" width="16" height="18"></rect><rect x="126" y="108" width="16" height="18"></rect><rect x="154" y="108" width="16" height="18"></rect><rect x="182" y="108" width="16" height="18"></rect><rect x="126" y="140" width="16" height="18"></rect><rect x="154" y="140" width="16" height="18"></rect></g><rect x="154" y="76" width="16" height="18" fill="#F8E08E"></rect><rect x="182" y="140" width="16" height="18" fill="#F8E08E"></rect></symbol>
-<symbol id="s-tool" viewBox="0 0 320 180"><rect width="320" height="180" fill="#F28C1B"></rect><g transform="rotate(-9 150 120)"><rect x="98" y="84" width="74" height="92" rx="5" fill="#fff"></rect><rect x="108" y="96" width="54" height="7" fill="#1E0C00"></rect><rect x="108" y="110" width="40" height="7" fill="#F28C1B"></rect></g><g transform="rotate(5 226 120)"><rect x="196" y="78" width="74" height="98" rx="5" fill="#FFE0B5"></rect><rect x="206" y="92" width="54" height="7" fill="#1E0C00"></rect><rect x="206" y="106" width="34" height="7" fill="#D81F5C"></rect></g><rect x="146" y="70" width="76" height="104" rx="5" fill="#fff"></rect><rect x="156" y="84" width="56" height="40" fill="#4A22C4"></rect><rect x="156" y="132" width="56" height="7" fill="#1E0C00"></rect><rect x="156" y="146" width="36" height="7" fill="#1E0C00"></rect><rect x="78" y="22" width="212" height="58" rx="8" fill="#1E0C00"></rect><rect x="100" y="66" width="168" height="7" rx="3.500" fill="#F28C1B"></rect><circle cx="104" cy="44" r="7" fill="#F28C1B"></circle><circle cx="126" cy="44" r="7" fill="#FFE0B5"></circle><rect x="190" y="38" width="76" height="12" rx="6" fill="#FFE0B5"></rect></symbol>
-</svg>
-
-<header style="max-width: 1312px; margin: 0 auto; padding: 22px 24px; display: flex; align-items: center; justify-content: space-between; gap: 24px; position: relative; z-index: 3">
-<a href="#top" aria-label="나옴 처음으로" style="display: flex; align-items: center; min-height: 44px"><svg viewBox="0 0 1240 700" width="62" height="35" aria-hidden="true"><path fill="#fff" d="M0 90H112V455H340V560H0Z M410 0H525V290H640V395H525V700H410Z"></path><path fill="#fff" fill-rule="evenodd" d="M980 0a102 102 0 1 1 0 204a102 102 0 1 1 0-204Z M980 58a44 44 0 1 0 0 88a44 44 0 1 0 0-88Z"></path><path fill="#fff" d="M932 185H1028V244H1240V318H720V244H932Z"></path><path fill="#fff" fill-rule="evenodd" d="M720 355H1240V700H720Z M782 417V638H1178V417Z"></path></svg></a>
-<nav class="menu" aria-label="주 메뉴" style="display: flex; gap: 36px; font-size: 17px; font-weight: 700"><a href="#work" style="text-decoration: none; padding: 12px 0">만드는 것</a><a href="#how" style="text-decoration: none; padding: 12px 0">만드는 방법</a><a href="#record" style="text-decoration: none; padding: 12px 0">기록</a></nav>
-<a href="#contact" style="background: #fff; color: #000; text-decoration: none; font-weight: 800; font-size: 16px; padding: 14px 22px">제작 문의</a>
-</header>
-
-<main>
-<section id="top" style="position: relative; max-width: 1312px; margin: 0 auto; padding: 20px 24px 120px">
-<h1 style="margin: 0; font-weight: 900; font-size: clamp(36px, 7.200vw, 104px); line-height: 1.100; letter-spacing: -.045em">이야기를 넣으면
-<svg viewBox="0 0 1240 700" role="img" aria-label="나옴" style="display: block; width: 100%; max-width: 1190px; height: auto; margin-top: clamp(14px, 2.200vw, 30px); overflow: visible">
-<defs><radialGradient id="glow"><stop offset="0" stop-color="#fff" stop-opacity=".55"></stop><stop offset="1" stop-color="#fff" stop-opacity="0"></stop></radialGradient><linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".42"></stop><stop offset="1" stop-color="#fff" stop-opacity="0"></stop></linearGradient></defs>
-<ellipse cx="980" cy="528" rx="520" ry="380" fill="url(#glow)" opacity=".55"></ellipse>
-<path d="M782 638 H1178 L1560 1240 H120 Z" fill="url(#beam)"></path>
-<path fill="#fff" d="M0 90H112V455H340V560H0Z M410 0H525V290H640V395H525V700H410Z"></path>
-<path fill="#fff" fill-rule="evenodd" d="M980 0a102 102 0 1 1 0 204a102 102 0 1 1 0-204Z M980 58a44 44 0 1 0 0 88a44 44 0 1 0 0-88Z"></path><path fill="#fff" d="M932 185H1028V244H1240V318H720V244H932Z"></path><path fill="#fff" fill-rule="evenodd" d="M720 355H1240V700H720Z M782 417V638H1178V417Z"></path>
-<svg x="782" y="417" width="396" height="221" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice">
-<use href="#s-rain"></use>
-<use href="#s-eye" class="sc" style="opacity: 0; animation-delay: 10s"></use>
-<use href="#s-city" class="sc" style="opacity: 0; animation-delay: 7.500s"></use>
-<use href="#s-two" class="sc" style="opacity: 0; animation-delay: 5s"></use>
-<use href="#s-phone" class="sc" style="opacity: 0; animation-delay: 2.500s"></use>
-</svg>
-</svg>
-</h1>
-<div class="band" style="position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; margin-top: 56px; align-items: start">
-<div style="display: flex; flex-direction: column; gap: 32px; align-items: flex-start; position: relative; z-index: 2">
-<p style="margin: 0; font-size: clamp(19px, 1.700vw, 24px); line-height: 1.600; font-weight: 500">나옴은 AI로 콘텐츠를 만드는 회사입니다. 글도, 카드뉴스도, 영상도, 채널도 전부 만듭니다. 이야기만 넣으면 지나가던 사람이 멈춰 서는 콘텐츠가 되어 나옵니다.</p>
-<a href="#contact" style="background: #F2B84B; color: #000; text-decoration: none; font-weight: 900; font-size: 20px; padding: 20px 32px">내 이야기 넣어 보기</a>
-</div>
-<div aria-hidden="true" style="position: relative; width: 100%; aspect-ratio: 700 / 430">
-<svg class="fr" viewBox="0 0 320 180" style="--dx: 10%; --dy: -120%; position: absolute; left: 60%; top: -8%; width: 28%; transform: rotate(5deg); border: 3px solid #fff; box-sizing: border-box"><use href="#s-city"></use></svg>
-<svg class="fr" viewBox="0 0 320 180" style="--dx: 60%; --dy: -120%; animation-delay: .12s; position: absolute; left: 24%; top: 6%; width: 42%; transform: rotate(-6deg); border: 4px solid #fff; box-sizing: border-box"><use href="#s-two"></use></svg>
-<svg class="fr" viewBox="0 0 320 180" style="--dx: 10%; --dy: -140%; animation-delay: .24s; position: absolute; left: 46%; top: 32%; width: 56%; transform: rotate(4deg); border: 5px solid #fff; box-sizing: border-box"><use href="#s-phone"></use></svg>
-<svg class="fr" viewBox="0 0 320 180" style="--dx: 70%; --dy: -140%; animation-delay: .36s; position: absolute; left: -4%; top: 44%; width: 62%; transform: rotate(-3deg); border: 6px solid #fff; box-sizing: border-box"><use href="#s-eye"></use></svg>
-</div>
-</div>
-</section>
-
-<div id="work">
-<section class="band" style="background: #4A22C4; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; min-height: 620px; overflow: hidden">
-<div style="position: relative; z-index: 1; padding: 72px clamp(24px, 5vw, 88px); display: flex; flex-direction: column; gap: 28px">
-<h2 style="margin: 0; font-size: clamp(38px, 5vw, 76px); line-height: 1.120; letter-spacing: -.045em; font-weight: 900"><span style="font-weight: 400">속마음을 넣으면</span><br>이야기가 나옴</h2>
-<p style="margin: 0; font-size: 20px; line-height: 1.650; max-width: 30em">글과 카드뉴스. 한 장 넘기면 다음 장이 궁금해지고, 끝까지 읽으면 한마디 하고 싶어지는 이야기를 씁니다. 거의 매일 100만 번 조회됩니다.</p>
-</div>
-<svg viewBox="96 0 224 180" preserveAspectRatio="xMidYMax meet" aria-hidden="true" style="width: 100%; height: 100%; min-height: 340px; display: block; overflow: visible"><use href="#s-two" width="320" height="180"></use></svg>
-</section>
-<section class="band" style="background: #0E3B43; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; min-height: 620px; overflow: hidden">
-<div style="position: relative; z-index: 1; padding: 72px clamp(24px, 5vw, 88px); display: flex; flex-direction: column; gap: 28px">
-<h2 style="margin: 0; font-size: clamp(38px, 5vw, 76px); line-height: 1.120; letter-spacing: -.045em; font-weight: 900"><span style="font-weight: 400">사연 한 줄을 넣으면</span><br>드라마가 나옴</h2>
-<p style="margin: 0; font-size: 20px; line-height: 1.650; max-width: 30em">AI 영상 제작. 대본을 쓰고, 장면을 그리고, 목소리를 입힙니다. 촬영장도 배우도 없이, 카메라를 켜기도 전에 첫 장면이 완성됩니다.</p>
-</div>
-<svg viewBox="96 0 224 180" preserveAspectRatio="xMidYMax meet" aria-hidden="true" style="width: 100%; height: 100%; min-height: 340px; display: block; overflow: visible"><use href="#s-rain2" width="320" height="180"></use></svg>
-</section>
-<section class="band" style="background: #D81F5C; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; min-height: 620px; overflow: hidden">
-<div style="position: relative; z-index: 1; padding: 72px clamp(24px, 5vw, 88px); display: flex; flex-direction: column; gap: 28px">
-<h2 style="margin: 0; font-size: clamp(38px, 5vw, 76px); line-height: 1.120; letter-spacing: -.045em; font-weight: 900"><span style="font-weight: 400">아이디어를 넣으면</span><br>채널이 나옴</h2>
-<p style="margin: 0; font-size: 20px; line-height: 1.650; max-width: 30em">채널 기획과 운영. 이름을 짓고, 색깔을 정하고, 매일 볼 거리를 채웁니다. 유튜브 채널 8개를 굴리지만 똑같이 생긴 채널은 하나도 없습니다.</p>
-</div>
-<svg viewBox="96 0 224 180" preserveAspectRatio="xMidYMax meet" aria-hidden="true" style="width: 100%; height: 100%; min-height: 340px; display: block; overflow: visible"><use href="#s-phone" width="320" height="180"></use></svg>
-</section>
-<section class="band" style="background: #F28C1B; color: #1E0C00; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; min-height: 620px; overflow: hidden">
-<div style="position: relative; z-index: 1; padding: 72px clamp(24px, 5vw, 88px); display: flex; flex-direction: column; gap: 28px">
-<h2 style="margin: 0; font-size: clamp(38px, 5vw, 76px); line-height: 1.120; letter-spacing: -.045em; font-weight: 900"><span style="font-weight: 400">귀찮은 일을 넣으면</span><br>프로그램이 나옴</h2>
-<p style="margin: 0; font-size: 20px; line-height: 1.650; max-width: 30em; font-weight: 500">제작 프로그램 개발. 영상 작업실도, 카드뉴스 도구도, 채널 관리 화면도 직접 만들어 씁니다. 세상에 없으면 우리가 만듭니다.</p>
-</div>
-<svg viewBox="76 0 224 180" preserveAspectRatio="xMidYMax meet" aria-hidden="true" style="width: 100%; height: 100%; min-height: 340px; display: block; overflow: visible"><use href="#s-tool" width="320" height="180"></use></svg>
-</section>
-</div>
-
-<section id="how" style="max-width: 1312px; margin: 0 auto; padding: 128px 24px">
-<h2 style="margin: 0 0 56px; font-size: clamp(35px, 5.400vw, 80px); line-height: 1.150; letter-spacing: -.045em; font-weight: 900">이야기 하나를 넣으면<br>전부 다 나옴</h2>
-<div style="position: relative; display: flex; flex-direction: column; gap: 10px">
-<div class="track" style="display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 20px; align-items: center"><div style="font-size: 20px; font-weight: 800">글</div><div style="display: flex; gap: 4px; height: 72px; color: #000; font-weight: 700; font-size: 17px"><div class="clip" style="flex: 3; background: #fff; padding: 0 18px; display: flex; align-items: center; overflow: hidden">첫 문장에서 붙잡고</div><div class="clip" style="flex: 4; background: #fff; padding: 0 18px; display: flex; align-items: center; overflow: hidden">가운데서 뒤집고</div><div class="clip" style="flex: 3; background: #fff; padding: 0 18px; display: flex; align-items: center; overflow: hidden">끝에서 터뜨립니다</div></div></div>
-<div class="track" style="display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 20px; align-items: center"><div style="font-size: 20px; font-weight: 800">카드뉴스</div><div aria-hidden="true" style="display: flex; gap: 4px"><svg viewBox="0 0 100 100" style="flex: 1 1 0; min-width: 0; height: auto; display: block"><rect width="100" height="100" fill="#4A22C4"></rect><rect x="18" y="36" width="56" height="10" fill="#fff"></rect><rect x="18" y="54" width="60" height="10" fill="#fff"></rect></svg><svg viewBox="0 0 100 100" style="flex: 1 1 0; min-width: 0; height: auto; display: block"><rect width="100" height="100" fill="#fff"></rect><rect x="18" y="30" width="64" height="10" fill="#150640"></rect><rect x="18" y="48" width="40" height="10" fill="#150640"></rect><rect x="18" y="66" width="52" height="10" fill="#150640"></rect></svg><svg viewBox="0 0 100 100" style="flex: 1 1 0; min-width: 0; height: auto; display: block"><rect width="100" height="100" fill="#D81F5C"></rect><rect x="18" y="36" width="56" height="10" fill="#fff"></rect><rect x="18" y="54" width="40" height="10" fill="#fff"></rect></svg><svg viewBox="0 0 100 100" style="flex: 1 1 0; min-width: 0; height: auto; display: block"><rect width="100" height="100" fill="#fff"></rect><rect x="18" y="30" width="64" height="10" fill="#150640"></rect><rect x="18" y="48" width="60" height="10" fill="#150640"></rect><rect x="18" y="66" width="52" height="10" fill="#150640"></rect></svg><svg viewBox="0 0 100 100" style="flex: 1 1 0; min-width: 0; height: auto; display: block"><rect width="100" height="100" fill="#F2B84B"></rect><rect x="18" y="36" width="56" height="10" fill="#150640"></rect><rect x="18" y="54" width="40" height="10" fill="#150640"></rect></svg><svg class="more" viewBox="0 0 100 100" style="flex: 1 1 0; min-width: 0; height: auto; display: block"><rect width="100" height="100" fill="#fff"></rect><rect x="18" y="30" width="64" height="10" fill="#150640"></rect><rect x="18" y="48" width="40" height="10" fill="#150640"></rect><rect x="18" y="66" width="52" height="10" fill="#150640"></rect></svg><svg class="more" viewBox="0 0 100 100" style="flex: 1 1 0; min-width: 0; height: auto; display: block"><rect width="100" height="100" fill="#4A22C4"></rect><rect x="18" y="36" width="56" height="10" fill="#fff"></rect><rect x="18" y="54" width="60" height="10" fill="#fff"></rect></svg><svg class="more" viewBox="0 0 100 100" style="flex: 1 1 0; min-width: 0; height: auto; display: block"><rect width="100" height="100" fill="#D81F5C"></rect><rect x="18" y="30" width="64" height="10" fill="#fff"></rect><rect x="18" y="48" width="40" height="10" fill="#fff"></rect><rect x="18" y="66" width="52" height="10" fill="#fff"></rect></svg></div></div>
-<div class="track" style="display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 20px; align-items: center"><div style="font-size: 20px; font-weight: 800">그림</div><div aria-hidden="true" style="display: flex; gap: 4px; height: 124px"><svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" style="flex: 2; min-width: 0; height: 100%"><use href="#s-rain"></use></svg><svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" style="flex: 1.500; min-width: 0; height: 100%"><use href="#s-city"></use></svg><svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" style="flex: 2.400; min-width: 0; height: 100%"><use href="#s-phone"></use></svg><svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" style="flex: 1.600; min-width: 0; height: 100%"><use href="#s-eye"></use></svg><svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" style="flex: 2.500; min-width: 0; height: 100%"><use href="#s-two"></use></svg></div></div>
-<div class="track" style="display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 20px; align-items: center"><div style="font-size: 20px; font-weight: 800">목소리</div><div aria-hidden="true" style="display: flex; align-items: center; gap: 3px; height: 72px; background: #0E3B43; padding: 0 10px; overflow: hidden"><i style="height:6%"></i><i style="height:40%"></i><i style="height:37%"></i><i style="height:31%"></i><i style="height:31%"></i><i style="height:12%"></i><i style="height:31%"></i><i style="height:24%"></i><i style="height:35%"></i><i style="height:63%"></i><i style="height:56%"></i><i style="height:73%"></i><i style="height:57%"></i><i style="height:26%"></i><i style="height:47%"></i><i style="height:59%"></i><i style="height:91%"></i><i style="height:92%"></i><i style="height:70%"></i><i style="height:59%"></i><i style="height:14%"></i><i style="height:49%"></i><i style="height:66%"></i><i style="height:58%"></i><i style="height:65%"></i><i style="height:37%"></i><i style="height:31%"></i><i style="height:27%"></i><i style="height:13%"></i><i style="height:31%"></i><i style="height:29%"></i><i style="height:41%"></i><i style="height:44%"></i><i style="height:6%"></i><i style="height:6%"></i><i style="height:6%"></i><i style="height:6%"></i><i style="height:88%"></i><i style="height:62%"></i><i style="height:61%"></i><i style="height:22%"></i><i style="height:48%"></i><i style="height:81%"></i><i style="height:72%"></i><i style="height:88%"></i><i style="height:64%"></i><i style="height:37%"></i><i style="height:32%"></i><i style="height:30%"></i><i style="height:54%"></i><i style="height:45%"></i><i style="height:31%"></i><i style="height:32%"></i><i style="height:10%"></i><i style="height:28%"></i><i style="height:36%"></i><i style="height:42%"></i><i style="height:65%"></i><i style="height:49%"></i><i style="height:51%"></i><i style="height:27%"></i><i style="height:37%"></i><i style="height:78%"></i><i style="height:79%"></i><i style="height:91%"></i><i style="height:78%"></i><i style="height:38%"></i><i style="height:33%"></i><i style="height:48%"></i><i style="height:73%"></i><i style="height:6%"></i><i style="height:6%"></i><i style="height:6%"></i><i style="height:6%"></i><i style="height:27%"></i><i style="height:37%"></i><i style="height:16%"></i><i style="height:28%"></i><i style="height:26%"></i><i style="height:30%"></i><i style="height:29%"></i><i style="height:20%"></i><i style="height:59%"></i><i style="height:67%"></i><i style="height:73%"></i><i style="height:74%"></i><i style="height:33%"></i><i style="height:30%"></i><i style="height:55%"></i><i style="height:76%"></i><i style="height:92%"></i><i style="height:72%"></i><i style="height:70%"></i><i style="height:38%"></i><i style="height:27%"></i><i style="height:58%"></i><i style="height:49%"></i><i style="height:60%"></i><i style="height:46%"></i><i style="height:25%"></i><i style="height:29%"></i><i style="height:12%"></i><i style="height:31%"></i><i style="height:40%"></i><i style="height:39%"></i><i style="height:55%"></i><i style="height:31%"></i><i style="height:6%"></i><i style="height:6%"></i><i style="height:6%"></i></div></div>
-<div class="track" style="display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 20px; align-items: center"><div style="font-size: 20px; font-weight: 800">영상</div><div style="display: flex; gap: 4px; height: 52px; color: #000; font-weight: 700; font-size: 16px"><div class="clip" style="flex: 1.600; background: #F2B84B; padding: 0 14px; display: flex; align-items: center; overflow: hidden">그날 비가 왔고</div><div class="clip" style="flex: 2; background: #F2B84B; padding: 0 14px; display: flex; align-items: center; overflow: hidden">버스는 오지 않았다</div><div class="clip" style="flex: 1.400; background: #F2B84B; padding: 0 14px; display: flex; align-items: center; overflow: hidden">그런데</div><div class="clip" style="flex: 2; background: #F2B84B; padding: 0 14px; display: flex; align-items: center; overflow: hidden">전화가 울렸다</div></div></div>
-<div class="menu" aria-hidden="true" style="position: absolute; left: 152px; right: 0; top: -18px; bottom: -18px; pointer-events: none"><div class="head" style="position: absolute; left: 38%; top: 0; bottom: 0; width: 3px; background: #fff"><div style="position: absolute; left: -9px; top: -4px; width: 21px; height: 16px; background: #fff"></div></div></div>
-</div>
-</section>
-
-<section id="record" style="background: #fff; color: #000; padding: 112px 0 104px">
-<div style="max-width: 1312px; margin: 0 auto; padding: 0 24px">
-<p style="margin: 0; font-size: clamp(24px, 2.800vw, 40px); font-weight: 800; letter-spacing: -.03em; line-height: 1.350">유튜브 게시글 조회수, 거의 매일</p>
-<p style="margin: clamp(10px, 2.200vw, 32px) 0 0; font-size: clamp(62px, 18.200vw, 262px); font-weight: 900; line-height: 1.080; letter-spacing: -.045em; white-space: nowrap; font-variant-numeric: tabular-nums">1,000,000</p>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 32px 48px; margin-top: 64px">
-<div style="border-top: 6px solid #000; padding-top: 20px"><p style="margin: 0; font-size: clamp(44px, 5vw, 68px); font-weight: 900; letter-spacing: -.05em; line-height: 1.100">300만</p><p style="margin: 10px 0 0; font-size: 19px; line-height: 1.500; font-weight: 500">인스타그램 한 달 조회수</p></div>
-<div style="border-top: 6px solid #000; padding-top: 20px"><p style="margin: 0; font-size: clamp(44px, 5vw, 68px); font-weight: 900; letter-spacing: -.05em; line-height: 1.100">8개</p><p style="margin: 10px 0 0; font-size: 19px; line-height: 1.500; font-weight: 500">지금 운영하는 유튜브 채널</p></div>
-<div style="border-top: 6px solid #000; padding-top: 20px"><p style="margin: 0; font-size: clamp(44px, 5vw, 68px); font-weight: 900; letter-spacing: -.05em; line-height: 1.100">170편 넘게</p><p style="margin: 10px 0 0; font-size: 19px; line-height: 1.500; font-weight: 500">세상에 내놓은 이야기</p></div>
-</div>
-<p style="margin: 48px 0 0; font-size: 15px; color: #555">2026년 12월, 자체 집계 기준</p>
-</div>
-</section>
-
-<section id="contact" style="max-width: 1312px; margin: 0 auto; padding: 136px 24px 120px">
-<h2 style="margin: 0; font-size: clamp(37px, 7vw, 104px); line-height: 1.120; letter-spacing: -.05em; font-weight: 900">이제 당신 이야기가<br>나올 차례입니다</h2>
-<div style="display: flex; flex-wrap: wrap; gap: 0; margin-top: 56px; max-width: 980px">
-<label for="idea" style="flex-basis: 100%; font-size: clamp(16px, 4.300vw, 19px); font-weight: 700; margin-bottom: 16px">만들고 싶은 이야기를 한 줄로 적어 주세요</label>
-<input id="idea" type="text" autocomplete="off" maxlength="200" placeholder="예: 10년 만에 첫사랑에게 온 문자" style="flex: 1000 1 320px; min-width: 0; height: 84px; box-sizing: border-box; border: 0; border-radius: 0; background: #fff; color: #000; padding: 0 28px; font: 700 clamp(17px, 4.400vw, 22px) 'Gothic A1', sans-serif">
-<a id="send" href="mailto:thenaom@naver.com?subject=%EC%A0%9C%EC%9E%91%20%EB%AC%B8%EC%9D%98" style="flex: 1 0 auto; height: 84px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; background: #F2B84B; color: #000; text-decoration: none; font-weight: 900; font-size: 22px; padding: 0 40px">메일로 보내기</a>
-</div>
-<p style="margin: 28px 0 0; font-size: 18px; line-height: 1.600">바로 메일을 쓰셔도 됩니다. <a href="mailto:thenaom@naver.com" style="font-weight: 700">thenaom@naver.com</a></p>
-</section>
-
-</main>
-<footer style="max-width: 1312px; margin: 0 auto; padding: 32px 24px 48px; display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: space-between; font-size: 16px; color: #b8b8b8"><span>© 2026 Naom Inc.</span><span style="display: flex; gap: 28px"><a href="/privacy.html" style="color: #b8b8b8">개인정보처리방침</a></span></footer>
-</div>
-<script>
-(function(){
-  var i=document.getElementById('idea'),a=document.getElementById('send');
-  function set(){a.href='mailto:thenaom@naver.com?subject='+encodeURIComponent('제작 문의')+(i.value.trim()?'&body='+encodeURIComponent(i.value.trim()):'');}
-  i.addEventListener('input',set);
-  i.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposing){e.preventDefault();set();a.click();}});
-  set();
-})();
-</script>
+<canvas id="world" aria-hidden="true"></canvas>
+<header class="top"><a class="logo" href="/" data-go="home" aria-label="나옴 처음으로"><svg viewBox="0 0 1240 700" width="62" height="35" aria-hidden="true"><path d="M0 90H112V455H340V560H0Z M410 0H525V290H640V395H525V700H410Z M932 185H1028V244H1240V318H720V244H932Z"/><path fill-rule="evenodd" d="M980 0a102 102 0 1 1 0 204a102 102 0 1 1 0-204Z M980 58a44 44 0 1 0 0 88a44 44 0 1 0 0-88Z M720 355H1240V700H720Z M782 417V638H1178V417Z"/></svg></a><nav id="menu" aria-label="메뉴"><a href="/" data-go="home" aria-current="page">처음</a><a href="/story" data-go="story">이야기</a><a href="/video" data-go="video">영상</a><a href="/channel" data-go="channel">채널</a><a href="/program" data-go="program">프로그램</a><a href="/record" data-go="record">기록</a><a href="/contact" data-go="contact">문의</a></nav><button id="mbtn" type="button" aria-expanded="false" aria-controls="menu">메뉴</button></header>
+<main data-page="home"><h1 class="vh">이야기를 넣으면 나옴</h1><p class="say">나옴은 AI로 콘텐츠를 만드는 회사입니다</p><div id="came" class="came" role="status" hidden><span></span><a href="/contact" data-go="contact">이걸로 진짜 만들기</a></div><form id="put"><label class="vh" for="line">카드에 넣을 한 줄</label><input id="line" maxlength="40" autocomplete="off" enterkeyhint="go" placeholder="아무 이야기나 한 줄 넣어 보세요"><button>넣기</button></form></main>
+<footer class="low"><div class="fine"><span>© 2026 Naom Inc.</span><a href="/privacy">개인정보처리방침</a></div><a id="next" href="/story" data-to="story">다음 <b>이야기</b></a></footer>
 </body>
 </html>
