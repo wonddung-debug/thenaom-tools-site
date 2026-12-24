@@ -1,0 +1,9 @@
+# 내부에서 쓰는 화면은 검색에 안 나오게 (2026-12-24)
+/card
+  X-Robots-Tag: noindex, nofollow
+/card.html
+  X-Robots-Tag: noindex, nofollow
+/content-manager
+  X-Robots-Tag: noindex, nofollow
+/up/*
+  X-Robots-Tag: noindex, nofollow

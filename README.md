@@ -1,22 +1,12 @@
-# Thenaom Tools
+# thenaom.com
 
-무료 온라인 **사무업무 보조 텍스트 도구 모음**입니다.
-모든 처리는 **브라우저에서만 수행**되어 개인정보가 서버로 전송되지 않습니다.
+주식회사 나옴 회사 소개 사이트 + 내부에서 쓰는 화면. GitHub main에 올리면 Cloudflare Pages가 자동으로 반영합니다.
 
-## 주요 기능
-- **텍스트 정리**: 빈줄 제거, 줄바꾸기, 중복 제거, 정렬
-- **분할/변환**: 바이트 단위 분할, 텍스트 비교(Diff), URL/Base64/HTML 엔코딩
-- **업무 유틸**: QR 코드 생성, 비밀번호 생성, UUID 생성
+- `index.html` 회사 소개 첫 화면, `privacy.html` 개인정보처리방침, `404.html` 없는 주소
+- `_redirects` 옛 도구 사이트(2026-12-24에 뺌) 주소를 첫 화면으로 보냄
+- `_headers` 내부 화면을 검색에서 제외
+- `card.html`, `functions/` 콘텐츠 작업실이 card.thenaom.com으로 이사해서, 옛 주소로 온 것을 이어 주는 화면 (지우면 안 됨)
+- `up/` 휴대폰 올리기 (내부용)
+- `studio/` 유튜브 API 심사용 페이지 (지우면 안 됨)
 
-## 배포
-- **사이트 주소**: [https://tools.thenaom.com](https://tools.thenaom.com)
-- **호스팅**: Netlify
-- **도메인**: thenaom.com
-
-## SEO 설정
-- `robots.txt`, `sitemap.xml` 구성 완료
-- Google Search Console / Analytics / AdSense 대응 준비
-
-## 개발
-```bash
-npm test
+회사 소개 화면에는 채널 이름과 운영 사이트 이름을 적지 않습니다 (2026-12-24 결정).

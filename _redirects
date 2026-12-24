@@ -1,0 +1,17 @@
+# 옛 도구 사이트 주소는 새 첫 화면으로 (2026-12-24)
+/tools / 301
+/tools/* / 301
+/text / 301
+/text/* / 301
+/convert / 301
+/convert/* / 301
+/utility / 301
+/utility/* / 301
+/en / 301
+/en/* / 301
+/test / 301
+/test.html / 301
+/tts-generator / 301
+/tts-generator.html / 301
+/terms / 301
+/terms.html / 301
