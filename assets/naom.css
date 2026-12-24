@@ -76,3 +76,9 @@ html.doc,html.doc body{height:auto;overflow:auto}
 #next{white-space:nowrap}.came span{margin-right:.6em}.came a{margin-left:0}
 @media(max-height:560px){.say{display:none}}
 @media(max-width:460px){.low{gap:10px}.fine{font-size:12px;gap:8px;padding:7px 8px}#next{padding:0 12px;gap:8px}}
+.pick{display:flex;flex-wrap:wrap;gap:0;margin-top:12px;background:var(--ui);box-shadow:0 0 0 5px var(--bg);pointer-events:auto;animation:wipe .6s .24s cubic-bezier(.2,.8,.2,1) both}
+main .pick button{flex:0 0 auto;height:48px;min-width:56px;padding:0 16px;font:700 16px 'IBM Plex Sans KR',sans-serif;transform:none}
+main .pick button:hover{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:3px}
+main .pick button[aria-pressed=true]{background:#ff4a1c;color:#0b0b0b}
+@media(max-width:980px){.pick{box-shadow:0 0 0 4px var(--bg)}main .pick button{height:44px;padding:0 11px;min-width:44px;font-size:15px}}
+@media(max-width:460px){main .pick button{padding:0 7px;font-size:14px;flex:1 0 auto}.pick{width:100%}}

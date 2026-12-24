@@ -3,7 +3,7 @@
 'use strict';
 var D = document, W = window, root = D.documentElement;
 var PAGES = JSON.parse(D.getElementById('pages').textContent), IDS = PAGES.map(function (p) { return p.id; });
-var $ = function (s) { return D.querySelector(s); };
+var $ = function (s) { return D.querySelector(s); }, ST = JSON.parse(D.getElementById('stats').textContent), WK = ST.weeks; ST = ST.list;
 var calm = W.matchMedia('(prefers-reduced-motion: reduce)');
 var cv = $('#world'), gl = cv.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });
 if (!gl) root.classList.add('flat');
@@ -27,7 +27,7 @@ var TH = {
   video: { bg: B, ui: Wt, set: [[Wt, '#0a1290', 1]] },
   channel: { bg: Y, ui: K, set: [[R, K, 1], [Wt, K, 1], [B, Wt, 1], [K, Y, 1], [P, K, 1], [G, K, 1], [V, Wt, 1], ['#ff9f1c', K, 1]] },
   program: { bg: G, ui: K, set: [[Wt, K, 8], [Y, K, 2], [P, K, 1]] },
-  record: { bg: Wt, ui: K, set: [[K, Wt, 1]] },
+  record: { bg: Wt, ui: K, set: [[K, Wt, 1], [R, K, 0]] },
   contact: { bg: P, ui: K, set: [[Wt, K, 8], [K, P, 4], [Y, K, 2], [B, Wt, 1]] }
 };
 IDS.forEach(function (k) { var t = TH[k]; t.bgc = hex(t.bg); t.sum = 0; t.c = t.set.map(function (s) { t.sum += s[2]; return { p: hex(s[0]), i: hex(s[1]), to: t.sum }; }); });
@@ -140,8 +140,11 @@ var FM = {
   /* 숫자 */
   record: function (i, t) {
     var a = NUM[numStep];
-    if (i < a.length) { var l = a[i], ph = fr(t * .2 - l[0] / S.W * .6 + 1), f = ph < .16 ? eio(ph / .16) * TAU : 0; setO(l[0], l[1], sin(l[0] * .5 + t * 2) * .14, f, sin(l[0] * .4 + t * 1.6) * .12, 0, l[2], l[2] * 1.25); return; }
-    var z = -7 - h3[i] * 34, k = (CD - z) / CD, y = fr(h2[i] + t * (.05 + h4[i] * .09)); /* 위로 끝없이 오르는 카드 */
+    if (i < a.length) {
+      var l = a[i], ph = fr(t * .2 - l[0] / S.W * .6 + 1), f = ph < .16 ? eio(ph / .16) * TAU : 0;
+      if (l[5]) setO(l[0], l[1], sin(l[0] * .5 + t * 2) * .12, 0, f + (h1[i] - .5) * .5, (h2[i] - .5) * .05, l[2], l[3]); else setO(l[0], l[1], sin(l[0] * .5 + t * 2) * .14, f, sin(l[0] * .4 + t * 1.6) * .12, 0, l[2], l[3]); return;
+    }
+    var z = -15 - h3[i] * 30, k = (CD - z) / CD, y = fr(h2[i] + t * (.05 + h4[i] * .09)); /* 위로 끝없이 오르는 카드 */
     setO((h1[i] - .5) * S.W * 1.3 * k, (y - .5) * S.H * 1.35 * k, z, .2, sin(i + t) * .5, 0, .9, 1.13);
   },
   /* 한가운데로 빨려 드는 소용돌이 */
@@ -154,20 +157,25 @@ var FM = {
 var boost = 0;
 
 /* 숫자 모양 */
-var DG = { '0': '01110,11011,11011,11011,11011,11011,01110', '1': '0110,1110,0110,0110,0110,0110,1111', '2': '01110,11011,00011,00110,01100,11000,11111', '3': '11110,00011,00011,01110,00011,00011,11110', '4': '00110,01110,11010,11010,11111,00010,00010', '6': '01110,11000,11000,11110,11011,11011,01110', '7': '11111,00011,00110,00110,01100,01100,01100', '8': '01110,11011,11011,01110,11011,11011,01110', '9': '01110,11011,11011,01111,00011,00011,01110', ',': '00,00,00,00,00,11,11,01' };
-var NUM = [[], [], []], numStep = 0, wc = 44, wr = 20, wW = 16, wH = 9;
+var DG = { '0': '01110,11011,11011,11011,11011,11011,01110', '1': '0110,1110,0110,0110,0110,0110,1111', '2': '01110,11011,00011,00110,01100,11000,11111', '3': '11110,00011,00011,01110,00011,00011,11110', '4': '00110,01110,11010,11010,11111,00010,00010', '5': '11111,11000,11110,00011,00011,11011,01110', '6': '01110,11000,11000,11110,11011,11011,01110', '7': '11111,00011,00110,00110,01100,01100,01100', '8': '01110,11011,11011,01110,11011,11011,01110', '9': '01110,11011,11011,01111,00011,00011,01110', ',': '00,00,00,00,00,11,11,01' };
+var NUM = [], numStep = 0, wc = 44, wr = 20, wW = 16, wH = 9, PER = small ? 3e5 : 2e5;
 function numbers() {
-  var sets = S.tall ? [['248,', '916'], ['726,', '483'], ['1,', '000,', '000']] : [['248,916'], ['726,483'], ['1,000,000']];
-  NUM = sets.map(function (rows, si) {
-    var out = [], widest = 0, lay = rows.map(function (r) { var w = 0; r.split('').forEach(function (ch) { w += DG[ch].split(',')[0].length + 1; }); widest = max(widest, w - 1); return w - 1; });
-    var full = S.tall ? 18 : 49, rh = 9.4, u = min(S.W * .88 / full, S.H * (S.tall ? .56 : .5) / (rows.length * rh * 1.2)), oy = S.tall ? S.H * .12 : S.H * .13;
-    rows.forEach(function (r, ri) {
-      var x = -lay[ri] / 2, y0 = (rows.length * rh / 2 - ri * rh - 1) * 1.2;
-      r.split('').forEach(function (ch) { var g = DG[ch].split(','); g.forEach(function (row, yy) { row.split('').forEach(function (b, xx) { if (b === '1') for (var d = 0; d < 4; d++) out.push([(x + xx + .25 + (d % 2) * .5) * u, (y0 - yy * 1.2 - (d > 1 ? .6 : 0)) * u + oy, u * .45]); }); }); x += g[0].length + 1; });
-    });
-    if (out.length > N * .95) out = out.filter(function (o, i) { return i % 2 === 0; }).map(function (o) { return [o[0], o[1], o[2] * 1.3]; });
-    return out;
+  NUM = ST.map(function (st) { return st.n ? digits(st.n) : bars(); });
+}
+function digits(str) {
+  var rows = S.tall ? str.match(/[0-9]+,?/g) : [str], px = [], widest = 0, rh = S.tall ? 9 : 7.6;
+  rows.forEach(function (r, ri) {
+    var x = 0, row = []; r.split('').forEach(function (ch) { var g = DG[ch].split(','); g.forEach(function (l, yy) { l.split('').forEach(function (b, xx) { if (b === '1') row.push([x + xx, -ri * rh - yy]); }); }); x += g[0].length + 1; });
+    var w = r.replace(/,$/, '').split('').reduce(function (a, ch) { return a + DG[ch].split(',')[0].length + 1; }, -1); widest = max(widest, w); row.forEach(function (q) { px.push([q[0] - w / 2, q[1]]); });
   });
+  var tot = rows.length * rh - rh + 7, u = min(S.W * .9 / widest, S.H * (S.tall ? .5 : .4) / (tot * 1.2)), oy = S.H * (S.tall ? .165 : .15), sub = px.length * 4 <= N * .93 ? 4 : px.length * 2 <= N * .93 ? 2 : 1, out = [];
+  px.forEach(function (q) { for (var d = 0; d < sub; d++) out.push([(q[0] + (sub > 1 ? .25 + d % 2 * .5 : .5)) * u, (q[1] + tot / 2 - (sub > 3 ? .25 + (d > 1 ? .5 : 0) : .5)) * 1.2 * u + oy, u * (sub > 1 ? .45 : .9), u * 1.2 * (sub > 3 ? .45 : .92)]); });
+  return out;
+}
+function bars() { /* 카드 한 장 = 조회수 PER, 한 줄 = 한 주 */
+  var out = [], w = S.W * .9 / WK.length, top = max.apply(null, WK) / PER, h = S.H * (S.tall ? .5 : .47) / top, y0 = S.H * (S.tall ? -.09 : -.05), sorted = WK.slice().sort(function (a, b) { return b - a; });
+  WK.forEach(function (v, k) { for (var j = 0, n = Math.round(v / PER); j < n; j++) out.push([(k - (WK.length - 1) / 2) * w, y0 + (j + .5) * h, w * .84, h * .8, v >= sorted[4] ? 1 : 0, 1]); });
+  return out.slice(0, N);
 }
 
 /* 전광판 그림 */
@@ -205,7 +213,7 @@ function wallDraw(t) {
 var AC = 8, AR = 6, CW = small ? 256 : 384, CH = CW * 1.25, at = D.createElement('canvas'), ac = at.getContext('2d'), LT = 14;
 at.width = AC * CW; at.height = AR * CH;
 var FF = '"Black Han Sans",sans-serif';
-var LINES = ['그날 이후|연락이|끊겼다', '사실은|알고 있었다', '엄마는|모른다', '3년 만의|전화', '왜 하필|오늘', '답장은|오지|않았다', '반전은|지금부터', '그때|문이|열렸다', '아무 말도|못 했다', '거짓말|이었다', '끝까지|보세요', '새벽|두 시', '마지막|장면', '이건|비밀인데', '설마|했는데', '넘기면|안다', '한 번만|더', '그래서|어떻게|됐는데', '전부|찍혀|있었다', '돌아보지|마'];
+var LINES = ['그날 이후|연락이|끊겼다', '사실은|알고 있었다', '엄마는|모른다', '3년 만의|전화', '왜 하필|오늘', '답장은|오지|않았다', '반전은|지금부터', '그때|문이|열렸다', '아무 말도|못 했다', '거짓말|이었다', '끝까지|보세요', '새벽|두 시', '마지막|장면', '이건|비밀인데', '설마|했는데', '1년에|1억|9천만', '하루|361만', '그래서|어떻게|됐는데', '전부|찍혀|있었다', '한 편에|873만'];
 var HERO = ['그날 이후 연락이 끊겼다', '왜 하필 오늘 전화가 왔을까', '반전은 지금부터', '아무도 끝을 몰랐다'];
 function wrap(txt, k) { /* k줄로 고르게 나누기 */
   var w = txt.split(/\s+/); if (w.length < k) { if (k === 1 || txt.length < k * 2) return null; var n = Math.ceil(txt.length / k), o = []; for (var i = 0; i < txt.length; i += n) o.push(txt.substr(i, n).trim()); return o; }
@@ -268,7 +276,7 @@ function camOf(p) {
   var t = S.tall;
   return { home: [0, 0, 20, 0, 0, 0, 0, 0], story: [0, 0, 20, 0, 0, 0, 0, 0], video: t ? [0, 0, 20, 0, 0, 0, 0, 0] : [-5.5, 1.5, 20, 0, 0, 0, .11, .035], channel: t ? [0, 1, 20, 0, 0, 0, 0, .04] : [0, 6.5, 20, 0, 0, 0, .04, .02], program: t ? [-21.5, 9.5, 0, 0, .6, 0, 0, .15] : [-9.5, 9.5, 17, 0, 0, 0, .09, .07], record: [0, 0, 20, 0, 0, 0, 0, 0], contact: [0, 0, 20, 0, 0, 0, t ? 0 : 0, 0] }[p];
 }
-var KK = { home: [1, 1, 24, 52], story: [1, 1, 26, 92], video: [.0, 0, 28, 60], channel: [.9, .6, 27, 46], program: [1, 0, 24, 44], record: [.9, .8, 22, 58], contact: [1, 1, 24, 46] };
+var KK = { home: [1, 1, 24, 52], story: [1, 1, 26, 92], video: [.0, 0, 28, 60], channel: [.9, .6, 27, 46], program: [1, 0, 24, 44], record: small ? [.9, .8, 20, 47] : [.9, .8, 22, 54], contact: [1, 1, 24, 46] };
 var BK = { program: [.035, .42, .28], record: [1, .29, .11] }, bkA = 0, bkC = BK.program, cam0 = [0, 0, 20, 0, 0, 0, 0, 0], cam = cam0.slice(), kk0 = KK.home.slice(), kk = KK.home.slice(), yaw = 0, yv = 0, mx = 0, my = 0, smx = 0, smy = 0, hot = false;
 var VP = new Float32Array(16);
 function viewProj(e, a) {
@@ -281,7 +289,7 @@ function viewProj(e, a) {
 
 /* ---------- 장면 바꾸기 ---------- */
 var page = $('main').dataset.page, form = page, now = 0, T0 = -9, dur = 1.3, entered = 0, flood = { x: 0, y: 0, a: TH[page].bgc, b: TH[page].bgc, t: -9 };
-function ramp(pg, i) { var t = TH[pg]; if (pg === 'channel') return t.c[i % 8]; var v = h4[(i * 7 + 3) % N] * t.sum; for (var k = 0; k < t.c.length; k++) if (v <= t.c[k].to) return t.c[k]; return t.c[0]; }
+function ramp(pg, i) { var t = TH[pg]; if (pg === 'channel') return t.c[i % 8]; if (pg === 'record') { var q = NUM[numStep] && NUM[numStep][i]; return t.c[q && q[4] === 1 && q[5] ? 1 : 0]; } var v = h4[(i * 7 + 3) % N] * t.sum; for (var k = 0; k < t.c.length; k++) if (v <= t.c[k].to) return t.c[k]; return t.c[0]; }
 function morph(f, o) {
   o = o || {}; form = f; T0 = now; dur = o.dur || 1.35; p0.set(pos); q0.set(quat); s0.set(sc); c0.set(col);
   var cp = o.pal || page, z = o.wild === undefined ? 1 : o.wild;
@@ -360,13 +368,22 @@ function insert(txt) {
 }
 
 /* ---------- 페이지 이동 ---------- */
-var busy = 0, main = $('main');
+var busy = 0, main = $('main'), statT = 0;
+/* 실적: 숫자를 차례로 보여 주고, 누르면 그 숫자로 */
+function stat(k, byHand) {
+  clearTimeout(statT); if (page !== 'record' || !$('#sl')) return; var st = ST[k], moved = k !== numStep; numStep = k;
+  if (gl && moved) morph('record', { dur: .95, spread: .4, wild: .45 });
+  $('#sl').textContent = st.l; $('#sv').textContent = st.n ? st.n + (st.u || '회') : ''; $('#ss').textContent = st.s.replace('{장}', PER / 1e4 + '만');
+  if (moved) [$('#sl'), $('#ss')].forEach(function (e) { e.style.animation = 'none'; e.offsetWidth; e.style.animation = ''; });
+  D.querySelectorAll('.pick button').forEach(function (b, j) { b.setAttribute('aria-pressed', j === k); });
+  if (!byHand && !calm.matches) statT = setTimeout(function () { stat((k + 1) % ST.length); }, 5600);
+}
 function info(id) { return PAGES[IDS.indexOf(id)]; }
 function show(id, how) {
   if (id === page && how !== 'first') return; var p = info(id), old = page, m = main; page = id;
   cam0 = cam.slice(); kk0 = kk.slice(); var u = how && how.x !== undefined ? how : { x: innerWidth / 2, y: innerHeight };
   flood = { x: u.x * S.px, y: (innerHeight - u.y) * S.px, a: TH[old].bgc, b: TH[id].bgc, t: now }; entered = now; storyN = 1 + floor(rnd() * 40);
-  numStep = 0; morph(id, {}); if (id === 'record') { [1, 2].forEach(function (s) { later(.95 + s * .85, function () { if (page === 'record') { numStep = s; morph('record', { dur: .7, spread: .25, wild: .3 }); } }); }); }
+  numStep = 0; clearTimeout(statT); morph(id, {});
   if (id === 'home' && old !== 'home') heroN++;
   D.title = p.title; m.classList.add('out'); root.style.setProperty('--bg', TH[id].bg); root.style.setProperty('--ui', TH[id].ui); var tc = $('meta[name=theme-color]'); if (tc) tc.content = TH[id].bg;
   D.querySelectorAll('[data-go]').forEach(function (a) { if (a.dataset.go === id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
@@ -377,6 +394,7 @@ function next() { var k = (IDS.indexOf(page) + 1) % IDS.length, a = $('#next'); 
 function go(id, how) { if (id === page) return; history.pushState({ id: id }, '', info(id).path); show(id, how); if (W.dataLayer) W.dataLayer.push({ event: 'naom_page', page_path: info(id).path, page_title: info(id).title }); }
 function rel(d, how) { if (performance.now() < busy) return; go(IDS[(IDS.indexOf(page) + d + IDS.length) % IDS.length], how); }
 function wire() {
+  if (page === 'record') { D.querySelectorAll('.pick button').forEach(function (b, j) { b.addEventListener('click', function () { stat(j, true); }); }); stat(numStep); }
   var f = $('#put'); if (f) f.addEventListener('submit', function (e) {
     e.preventDefault(); var v = $('#line').value.trim().replace(/\s+/g, ' '); if (!v) { $('#line').focus(); return; } $('#line').blur(); insert(v);
     setTimeout(function () { var s = $('#came'); if (!s) return; s.hidden = false; var y = $('.say'); if (y) y.hidden = true; s.querySelector('span').textContent = '방금 그 한 줄로 카드 ' + N.toLocaleString('ko-KR') + '장이 나왔습니다.'; }, gl ? 2300 : 0);
@@ -404,12 +422,12 @@ if (gl) {
 if (gl) {
   size(); for (i = 0; i < N; i++) { pos[i * 3] = hole.x; pos[i * 3 + 1] = hole.y; pos[i * 3 + 2] = -1; quat[i * 4 + 3] = 1; }
   var th = TH[page]; flood.a = flood.b = th.bgc; cam = camOf(page).slice(); kk = KK[page].slice(); kk0 = kk.slice(); cam0 = cam.slice();
-  var began = false, begin = function () { if (began) { atlas(myText); return; } began = true; atlas(''); entered = now; morph(page, { burst: true, dur: 1.5, spread: .75 }); c0.set(c1); col.set(c1); if (page === 'record') { numStep = 0; [1, 2].forEach(function (s) { later(1.3 + s * .85, function () { if (page === 'record') { numStep = s; morph('record', { dur: .7, spread: .25, wild: .3 }); } }); }); } root.classList.add('on'); play(); };
+  var began = false, begin = function () { if (began) { atlas(myText); return; } began = true; atlas(''); entered = now; morph(page, { burst: true, dur: 1.5, spread: .75 }); c0.set(c1); col.set(c1); root.classList.add('on'); play(); };
   var all = LINES.join('').replace(/\|/g, '') + HERO.join('') + '나옴!?…0123456789';
   if (D.fonts && D.fonts.load) { D.fonts.load('40px "Black Han Sans"', all).then(begin, begin); setTimeout(function () { if (!began) begin(); }, 1800); } else begin();
   var rz; W.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { size(); morph(form === 'suck' ? 'home' : form, { dur: .6, wild: .2, spread: .1 }); if (!run) { step(.016); draw(); } }, 120); });
   D.addEventListener('visibilitychange', function () { if (D.hidden) stop(); else play(); });
   cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); stop(); root.classList.add('flat'); });
 } else root.classList.add('on');
-if (navigator.webdriver) W.__naom = { stop: stop, play: play, run: function (s) { for (var a = 0; a < s; a += 1 / 60) step(1 / 60); draw(); gl.finish(); }, go: function (id) { go(id, {}); }, insert: insert, calm: calm, mouse: function (x, y) { mx = x; my = y; hot = true; }, ready: function () { return began; }, bench: function () { var a = performance.now(); for (var i = 0; i < 120; i++) step(1 / 60); return (performance.now() - a) / 120; } };
+if (navigator.webdriver) W.__naom = { stop: stop, play: play, run: function (s) { for (var a = 0; a < s; a += 1 / 60) step(1 / 60); draw(); gl.finish(); }, go: function (id) { go(id, {}); }, stat: function (k) { stat(k, true); }, insert: insert, calm: calm, mouse: function (x, y) { mx = x; my = y; hot = true; }, ready: function () { return began; }, bench: function () { var a = performance.now(); for (var i = 0; i < 120; i++) step(1 / 60); return (performance.now() - a) / 120; } };
 })();
