@@ -140,6 +140,10 @@ var FM = {
   /* 숫자 */
   record: function (i, t) {
     var a = NUM[numStep];
+    if (i < a.length && ST[numStep].boom) { /* 부풀다 터지고 다시 모임 */
+      var q = a[i], T = fr(t / 4) * 4, e = T < 2.7 ? 0 : T < 3.1 ? eo((T - 2.7) / .4) : 1 - eio(clamp((T - 3.1) / .85, 0, 1)), sw = T > 2.1 && T < 2.7 ? 1 - .1 * ss(2.1, 2.7, T) : 1, r = .5 + h1[i] * 1.1;
+      setO(q[6] + (q[0] - q[6]) * (sw + e * r) + (h2[i] - .5) * 3 * e, q[7] + (q[1] - q[7]) * (sw + e * r) + (h3[i] - .5) * 3 * e, e * h4[i] * 9, e * h1[i] * 7, e * (h2[i] - .5) * 9, e * (h3[i] - .5) * 5, q[2] * (1 + e * .7), q[3] * (1 + e * .7)); return;
+    }
     if (i < a.length) {
       var l = a[i], ph = fr(t * .2 - l[0] / S.W * .6 + 1), f = ph < .16 ? eio(ph / .16) * TAU : 0;
       if (l[5]) setO(l[0], l[1], sin(l[0] * .5 + t * 2) * .12, 0, f + (h1[i] - .5) * .5, (h2[i] - .5) * .05, l[2], l[3]); else setO(l[0], l[1], sin(l[0] * .5 + t * 2) * .14, f, sin(l[0] * .4 + t * 1.6) * .12, 0, l[2], l[3]); return;
@@ -156,20 +160,24 @@ var FM = {
 };
 var boost = 0;
 
-/* 숫자 모양 */
-var DG = { '0': '01110,11011,11011,11011,11011,11011,01110', '1': '0110,1110,0110,0110,0110,0110,1111', '2': '01110,11011,00011,00110,01100,11000,11111', '3': '11110,00011,00011,01110,00011,00011,11110', '4': '00110,01110,11010,11010,11111,00010,00010', '5': '11111,11000,11110,00011,00011,11011,01110', '6': '01110,11000,11000,11110,11011,11011,01110', '7': '11111,00011,00110,00110,01100,01100,01100', '8': '01110,11011,11011,01110,11011,11011,01110', '9': '01110,11011,11011,01111,00011,00011,01110', ',': '00,00,00,00,00,11,11,01' };
+/* 실적: 카드로 만드는 큰 글자와 막대 */
 var NUM = [], numStep = 0, wc = 44, wr = 20, wW = 16, wH = 9, PER = small ? 3e5 : 2e5;
-function numbers() {
-  NUM = ST.map(function (st) { return st.n ? digits(st.n) : bars(); });
-}
-function digits(str) {
-  var rows = S.tall ? str.match(/[0-9]+,?/g) : [str], px = [], widest = 0, rh = S.tall ? 9 : 7.6;
-  rows.forEach(function (r, ri) {
-    var x = 0, row = []; r.split('').forEach(function (ch) { var g = DG[ch].split(','); g.forEach(function (l, yy) { l.split('').forEach(function (b, xx) { if (b === '1') row.push([x + xx, -ri * rh - yy]); }); }); x += g[0].length + 1; });
-    var w = r.replace(/,$/, '').split('').reduce(function (a, ch) { return a + DG[ch].split(',')[0].length + 1; }, -1); widest = max(widest, w); row.forEach(function (q) { px.push([q[0] - w / 2, q[1]]); });
-  });
-  var tot = rows.length * rh - rh + 7, u = min(S.W * .9 / widest, S.H * (S.tall ? .5 : .4) / (tot * 1.2)), oy = S.H * (S.tall ? .165 : .15), sub = px.length * 4 <= N * .93 ? 4 : px.length * 2 <= N * .93 ? 2 : 1, out = [];
-  px.forEach(function (q) { for (var d = 0; d < sub; d++) out.push([(q[0] + (sub > 1 ? .25 + d % 2 * .5 : .5)) * u, (q[1] + tot / 2 - (sub > 3 ? .25 + (d > 1 ? .5 : 0) : .5)) * 1.2 * u + oy, u * (sub > 1 ? .45 : .9), u * 1.2 * (sub > 3 ? .45 : .92)]); });
+function numbers() { NUM = ST.map(function (st) { return st.w ? word(st.w) : bars(); }); }
+function word(str) {
+  var up = S.tall && str.length > 1, one = str.length === 1, F = 200, c = D.createElement('canvas'), w = c.width = up ? 240 : 220 * str.length, h = c.height = (up ? 172 * str.length : 210) + 60, x = c.getContext('2d', { willReadFrequently: true });
+  x.font = F + 'px "Black Han Sans",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  if (up) str.split('').forEach(function (ch, i) { x.fillText(ch, w / 2, 115 + i * 172); }); else x.fillText(str, w / 2, h / 2);
+  var d = x.getImageData(0, 0, w, h).data, W1 = w + 1, I = new Float64Array(W1 * (h + 1)), x0 = w, x1 = 0, y0 = h, y1 = 0, i, j;
+  for (j = 0; j < h; j++) for (i = 0; i < w; i++) { var v = d[(j * w + i) * 4 + 3] / 255; if (v > .5) { x0 = min(x0, i); x1 = max(x1, i + 1); y0 = min(y0, j); y1 = max(y1, j + 1); } I[(j + 1) * W1 + i + 1] = v + I[j * W1 + i + 1] + I[(j + 1) * W1 + i] - I[j * W1 + i]; }
+  var bw = x1 - x0, bh = y1 - y0, f = min(S.W * .9 / bw, S.H * (S.tall ? .5 : one ? .72 : .47) / bh), ox = S.tall || !one ? 0 : S.W * .2, oy = S.H * (S.tall ? .165 : one ? .015 : .16), out = [];
+  for (var n = 110; n > 8; n--) { /* 카드 수에 맞는 가장 촘촘한 칸 찾기 */
+    var cw = bw / n, rows = max(1, Math.round(bh / (cw * 1.2))), ch = bh / rows; out = [];
+    for (j = 0; j < rows; j++) for (i = 0; i < n; i++) {
+      var a = Math.round(x0 + i * cw), b = Math.round(x0 + (i + 1) * cw), e = Math.round(y0 + j * ch), g = Math.round(y0 + (j + 1) * ch), cov = (I[g * W1 + b] - I[e * W1 + b] - I[g * W1 + a] + I[e * W1 + a]) / ((b - a) * (g - e));
+      if (cov > .42) { var k = cov > .8 ? 1 : .55 + cov * .5; out.push([((i + .5) * cw - bw / 2) * f + ox, (bh / 2 - (j + .5) * ch) * f + oy, cw * f * .9 * k, ch * f * .92 * k, 0, 0, ox, oy]); }
+    }
+    if (out.length <= N * .92) break;
+  }
   return out;
 }
 function bars() { /* 카드 한 장 = 조회수 PER, 한 줄 = 한 주 */
@@ -213,7 +221,7 @@ function wallDraw(t) {
 var AC = 8, AR = 6, CW = small ? 256 : 384, CH = CW * 1.25, at = D.createElement('canvas'), ac = at.getContext('2d'), LT = 14;
 at.width = AC * CW; at.height = AR * CH;
 var FF = '"Black Han Sans",sans-serif';
-var LINES = ['그날 이후|연락이|끊겼다', '사실은|알고 있었다', '엄마는|모른다', '3년 만의|전화', '왜 하필|오늘', '답장은|오지|않았다', '반전은|지금부터', '그때|문이|열렸다', '아무 말도|못 했다', '거짓말|이었다', '끝까지|보세요', '새벽|두 시', '마지막|장면', '이건|비밀인데', '설마|했는데', '1년에|1억|9천만', '하루|361만', '그래서|어떻게|됐는데', '전부|찍혀|있었다', '한 편에|873만'];
+var LINES = ['그날 이후|연락이|끊겼다', '사실은|알고 있었다', '엄마는|모른다', '3년 만의|전화', '왜 하필|오늘', '답장은|오지|않았다', '반전은|지금부터', '그때|문이|열렸다', '아무 말도|못 했다', '거짓말|이었다', '끝까지|보세요', '새벽|두 시', '마지막|장면', '이건|비밀인데', '설마|했는데', '억|단위', '하루|백만', '그래서|어떻게|됐는데', '전부|찍혀|있었다', '또|터졌다'];
 var HERO = ['그날 이후 연락이 끊겼다', '왜 하필 오늘 전화가 왔을까', '반전은 지금부터', '아무도 끝을 몰랐다'];
 function wrap(txt, k) { /* k줄로 고르게 나누기 */
   var w = txt.split(/\s+/); if (w.length < k) { if (k === 1 || txt.length < k * 2) return null; var n = Math.ceil(txt.length / k), o = []; for (var i = 0; i < txt.length; i += n) o.push(txt.substr(i, n).trim()); return o; }
@@ -373,7 +381,7 @@ var busy = 0, main = $('main'), statT = 0;
 function stat(k, byHand) {
   clearTimeout(statT); if (page !== 'record' || !$('#sl')) return; var st = ST[k], moved = k !== numStep; numStep = k;
   if (gl && moved) morph('record', { dur: .95, spread: .4, wild: .45 });
-  $('#sl').textContent = st.l; $('#sv').textContent = st.n ? st.n + (st.u || '회') : ''; $('#ss').textContent = st.s.replace('{장}', PER / 1e4 + '만');
+  $('#sl').textContent = st.l; $('#ss').textContent = st.s;
   if (moved) [$('#sl'), $('#ss')].forEach(function (e) { e.style.animation = 'none'; e.offsetWidth; e.style.animation = ''; });
   D.querySelectorAll('.pick button').forEach(function (b, j) { b.setAttribute('aria-pressed', j === k); });
   if (!byHand && !calm.matches) statT = setTimeout(function () { stat((k + 1) % ST.length); }, 5600);
@@ -422,8 +430,8 @@ if (gl) {
 if (gl) {
   size(); for (i = 0; i < N; i++) { pos[i * 3] = hole.x; pos[i * 3 + 1] = hole.y; pos[i * 3 + 2] = -1; quat[i * 4 + 3] = 1; }
   var th = TH[page]; flood.a = flood.b = th.bgc; cam = camOf(page).slice(); kk = KK[page].slice(); kk0 = kk.slice(); cam0 = cam.slice();
-  var began = false, begin = function () { if (began) { atlas(myText); return; } began = true; atlas(''); entered = now; morph(page, { burst: true, dur: 1.5, spread: .75 }); c0.set(c1); col.set(c1); root.classList.add('on'); play(); };
-  var all = LINES.join('').replace(/\|/g, '') + HERO.join('') + '나옴!?…0123456789';
+  var began = false, begin = function () { numbers(); if (began) { atlas(myText); if (page === 'record') morph('record', { dur: .8, wild: .3 }); return; } began = true; atlas(''); entered = now; morph(page, { burst: true, dur: 1.5, spread: .75 }); c0.set(c1); col.set(c1); root.classList.add('on'); play(); };
+  var all = LINES.join('').replace(/\|/g, '') + HERO.join('') + '나옴!?…0123456789' + ST.map(function (x) { return x.w || ''; }).join('');
   if (D.fonts && D.fonts.load) { D.fonts.load('40px "Black Han Sans"', all).then(begin, begin); setTimeout(function () { if (!began) begin(); }, 1800); } else begin();
   var rz; W.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { size(); morph(form === 'suck' ? 'home' : form, { dur: .6, wild: .2, spread: .1 }); if (!run) { step(.016); draw(); } }, 120); });
   D.addEventListener('visibilitychange', function () { if (D.hidden) stop(); else play(); });
