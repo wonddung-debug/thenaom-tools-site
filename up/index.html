@@ -90,7 +90,7 @@ const codeOf=(it)=>{const m=/([A-Z]{1,4}\d{3,4}|\d{3,4})$/.exec(parts(it)[1]||''
 const noTag=(s)=>{const t=String(s).replace(/#[^\s#]+/g,'').replace(/\s+/g,' ').trim();return t||String(s).trim();}; // 목록에는 해시태그를 빼고 보여요(복사는 그대로)
 const titleOf=(it)=>{for(const g of it.groups||[])for(const f of g.fields||[])if(f.label==='제목'&&String(f.text||'').trim())return noTag(String(f.text).trim().split('\n')[0]);
   return String(it.title||'').replace(/^\[[^\]]+\]\s*/,'');};
-const dayOf=(it)=>{const d=new Date(it.at||'');return isNaN(d)?'':`${d.getMonth()+1}/${d.getDate()}`;};
+const dayOf=(it)=>{const d=new Date(it.at||'');return isNaN(d)?'':`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;};
 const pool=()=>tab==='done'?(doneItems||[]):((data&&data.items)||[]);
 const pass=(it)=>(!selCh.length||selCh.includes(it.ch))&&(!selK.length||!kindOf(it)||selK.includes(kindOf(it)));
 
